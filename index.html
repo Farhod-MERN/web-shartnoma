@@ -3799,6 +3799,8 @@ function buildFieldMatchers(key){
     return {fieldKey, type, candidates};
   });
 }
+// v39.2: Excel formula xatolari — importda bo'sh katak deb olinadi
+const XL_ERR_RE = /^#(VALUE!|ЗНАЧ!|N\/A|Н\/Д|REF!|ССЫЛКА!|DIV\/0!|ДЕЛ\/0!|NAME\?|ИМЯ\?|NUM!|ЧИСЛО!|NULL!|ПУСТО!|SPILL!|ПЕРЕНОС!|CALC!|ВЫЧИСЛ!)$/i;
 function importRowToData(key, row, matchers){
   const d = {};
   const rowNormMap = {};
@@ -3905,12 +3907,14 @@ async function handleImportFile(key, file, forcedKind){
     const index = new Map();
     const ordered = DB[key].slice().sort((a,b)=> (Number((a.data||{}).no)||1e9) - (Number((b.data||{}).no)||1e9) || String(a.createdAt||'').localeCompare(String(b.createdAt||'')));
     ordered.forEach(r=>{ const k = importMergeKey(key, r.data||{}, r.kind); if(!index.has(k)) index.set(k, []); index.get(k).push(r); });
-    const noFilSkip = {n:0}, incomplete = {n:0, f:{}};
+    const noFilSkip = {n:0}, incomplete = {n:0, f:{}}, blankRows = {n:0};
 
     const plan = new Map();   // kalit -> {d, kind}  (faylda takrorlansa oxirgisi olinadi)
     let skipped = 0; const missingCounts = {};
     rows.forEach(row=>{
       const d = importRowToData(key, row, matchers);
+      // v39.2: nomi ham, STIR ham yo'q qator — bo'sh (oldindan raqam yozib qo'yilgan shablon) qator, umuman hisobga olinmaydi
+      if(!String(d.tashkilot_nomi||'').trim() && !String(d.stir||'').trim()){ blankRows.n++; return; }
       const noFil = (key==='hamkor' || key==='bosh') && !normFilial(d.filial);   // filiali ko'rsatilmagan qatorlar olinmaydi
       // Faqat asosiy maydonlar (nomi, STIR, raqam…) bo'lmasa qator olinmaydi; boshqa bo'sh maydonlar — ogohlantirish
       const allMiss = noFil ? [] : validate(key, d);
@@ -3941,7 +3945,9 @@ async function handleImportFile(key, file, forcedKind){
       const exs = (index.get(k) || []).slice(), pair = new Map();
       items.forEach((it, i)=>{ if(it.skip || !normFilial(it.d.filial)) return; const j = exs.findIndex(r=> r && fKey((r.data||{}).filial) === fKey(it.d.filial)); if(j >= 0){ pair.set(i, exs[j]); exs[j] = null; } });
       const rest = exs.filter(Boolean);
-      items.forEach((it, i)=>{ if(!pair.has(i)) pair.set(i, rest.shift() || null); });
+      // v39.2: filialsiz (olinmaydigan) qator saytdagi yozuvni «band qilmaydi» — aks holda qayta tuzilgan shartnomaning
+      // yangi qatori (boshqa filial bilan) saytdagi hamkorga juftlanmay, ikkinchi (dublikat) hamkor bo'lib qo'shilardi
+      items.forEach((it, i)=>{ if(!pair.has(i) && !it.skip) pair.set(i, rest.shift() || null); });
       items.forEach((item, i)=>{
       if(item.skip) return;
       const ex = pair.get(i);
@@ -3961,6 +3967,7 @@ async function handleImportFile(key, file, forcedKind){
       });
     });
     const nfNote = (noFilSkip.n ? ` Filiali ko‘rsatilmagan ${noFilSkip.n} ta qator olinmadi.` : '') +
+      (blankRows.n ? ` ${blankRows.n} ta bo‘sh qator (nomi va STIR yo‘q) hisobga olinmadi.` : '') +
       (incomplete.n ? ` ${incomplete.n} ta qatorda ba’zi maydonlar bo‘sh (${Object.keys(incomplete.f).slice(0,4).join(', ')}) — ular baribir olindi, keyin to‘ldirib qo‘ying.` : '');
     // «To'liq ro'yxat» rejimi: faylda yo'q (yoki fayldagi qatori filialsiz) sayt yozuvlari o'chiriladi
     const toDelete = sync ? DB[key].filter(r=> !kept.has(r.id)) : [];
@@ -3976,6 +3983,7 @@ async function handleImportFile(key, file, forcedKind){
     const msg = `Fayl tahlili («${file.name}»):\n\n` +
       `• Yangi qo‘shiladi: ${toAdd.length} ta\n• Ma’lumoti yangilanadi: ${toUpdate.length} ta\n• O‘zgarishsiz qoladi: ${unchanged} ta\n` +
       (skipped ? `• O‘tkazib yuboriladi (to‘liq emas): ${skipped} ta\n` : '') +
+      (blankRows.n ? `• Bo‘sh qatorlar (nomi va STIR yo‘q) — hisobga olinmaydi: ${blankRows.n} ta\n` : '') +
       (noFilSkip.n ? `• Filiali ko‘rsatilmagani uchun olinmaydi: ${noFilSkip.n} ta\n` : '') +
       (incomplete.n ? `• Ba’zi maydonlari bo‘sh, lekin olinadi: ${incomplete.n} ta (${Object.entries(incomplete.f).slice(0,4).map(([l,n])=>l+' — '+n).join('; ')})\n` : '') +
       (sync ? `• O‘CHIRILADI (faylda yo‘q yoki filialsiz): ${toDelete.length} ta\n` + toDelete.slice(0,8).map(r=>'   – '+((r.data||{}).tashkilot_nomi||'')+' ('+((r.data||{}).stir||'')+')').join('\n') + (toDelete.length>8 ? '\n   – … va yana '+(toDelete.length-8)+' ta' : '') + '\n' : '') +
@@ -11219,7 +11227,7 @@ function importClean(key, f, raw){
   v = String(v==null ? '' : v).replace(/[\r\n\t]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
   const k = f[0];
   if(v === '0' && !['parol'].includes(k)) return '';
-  if(!v) return '';
+  if(!v || XL_ERR_RE.test(v)) return '';   // v39.2: Excel formula xatolari (#ЗНАЧ!, #VALUE!, #Н/Д…) — bo'sh katak
   if(f[2]==='date') return normalizeDateString(v);
   const digits = v.replace(/\D/g, '');
   if(['stir','pinfl','hisob_raqami','hr'].includes(k) && /^[\d\s.\-]+$/.test(v)) return digits;
@@ -11273,8 +11281,18 @@ function hkContractDate(r){
     Object.entries(hs).forEach(([s, list])=>{
       const b = bs[s] || [];
       list.sort((x,y)=> (Number((x.data||{}).no)||1e9) - (Number((y.data||{}).no)||1e9));
-      list.forEach(h=>{ const m = b.find(x=> !x.used && x.f && x.f===fKey((h.data||{}).filial)); if(m){ m.used = true; HK_DATE_MAP.set(h.id, m.dt); } });
-      list.forEach(h=>{ if(HK_DATE_MAP.has(h.id)) return; const m = b.find(x=> !x.used); if(m){ m.used = true; HK_DATE_MAP.set(h.id, m.dt); } });
+      // v39.2: shartnoma qayta tuzilgan (yangilangan) bo'lsa — bir filialda hamkordan ko'p shartnoma bo'ladi;
+      // ortiqchasi eskilari hisoblanadi, hamkorga eng yangi shartnoma sanasi ko'rsatiladi
+      const need = {}, byF = {};
+      list.forEach(h=>{ const f = fKey((h.data||{}).filial); if(f) need[f] = (need[f]||0) + 1; });
+      b.forEach(x=>{ if(x.f) (byF[x.f] = byF[x.f] || []).push(x); });
+      Object.entries(byF).forEach(([f, arr])=>{ const n = need[f] || 0; if(n && arr.length > n) arr.slice(0, arr.length - n).forEach(x=> x.old = true); });
+      list.forEach(h=>{ const m = b.find(x=> !x.used && !x.old && x.f && x.f===fKey((h.data||{}).filial)); if(m){ m.used = true; HK_DATE_MAP.set(h.id, m.dt); } });
+      const restH = list.filter(h=> !HK_DATE_MAP.has(h.id));
+      let free = b.filter(x=> !x.used && !x.old);
+      if(free.length > restH.length) free = free.slice(free.length - restH.length);   // ortiqchasi — eskilari
+      free = free.concat(b.filter(x=> !x.used && x.old));
+      restH.forEach(h=>{ const m = free.find(x=> !x.used); if(m){ m.used = true; HK_DATE_MAP.set(h.id, m.dt); } });
     });
   }
   return v20Date(HK_DATE_MAP.get(r.id));

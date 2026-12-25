@@ -1312,6 +1312,7 @@ button.sm{padding:6px 10px !important;font-size:12.5px !important;min-height:0 !
 .pf-kpis .pf-kpi{position:relative;overflow:hidden;transition:transform .18s ease, box-shadow .18s ease;}
 .pf-kpis .pf-kpi:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.08);}
 .pf-kic{position:absolute;right:12px;top:10px;font-style:normal;font-size:18px;opacity:.55;}
+.pf-kpis .pf-kpi > .pf-kic + span{display:block;padding-right:26px;}
 .pf-okc{color:#0b8a0b;}
 :root[data-theme="dark"] .pf-okc{color:#3ccf3c;}
 .pf-dn-row{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:6px 0 10px;}
@@ -2732,7 +2733,7 @@ function hamkorHTML(d){
 // Bu ilova mustaqil HTML fayl sifatida brauzerda ochiladi, shuning uchun
 // ma'lumotlar brauzerning o'z xotirasida (localStorage) saqlanadi — internetsiz
 // ham ishlaydi, faqat shu kompyuter/shu brauzerga tegishli bo'ladi.
-let activeTab = 'bosh';
+let activeTab = 'panel';   // v40: admin birinchi navbatda arizalarni ko'radi
 let bonusSubTab = 'bonus'; // 'bonus' | 'cancel'
 const DB = {bosh:[], qoshimcha:[], bonus:[], hamkor:[]};
 const STORAGE_PREFIX = 'birzum_nasiya_';
@@ -3133,7 +3134,7 @@ const ICONS = {
 
 /* ============================= INTERFEYS SOZLAMALARI (mavzu, rang, til, o'lcham) ============================= */
 const UI_PREFS_KEY = STORAGE_PREFIX + 'ui_prefs';
-const UI_DEFAULTS = {theme:'light', accent:'#7ab51d', lang:'uz', zoom:100, collapsed:false, lastTab:'bosh'};
+const UI_DEFAULTS = {theme:'light', accent:'#7ab51d', lang:'uz', zoom:100, collapsed:false, lastTab:'panel'};
 const ACCENT_PRESETS = [
   ['#7ab51d','BirZum yashil'], ['#1f9d55','Zumrad'], ['#0e8f8f','Firuza'], ['#2563eb','Ko‘k'],
   ['#4f46e5','Indigo'], ['#7c3aed','Binafsha'], ['#b8863f','Oltin (Fortuna)'], ['#e0731a','To‘q sariq'], ['#d63c4a','Qizil'],
@@ -3477,8 +3478,8 @@ const PAGE_SUB = {
   panel:'Arizadan faol hamkorgacha: har bir hamkor qaysi bosqichda va kimning navbati',
   hisobot:'Oylik natijalar: nechta hamkor qo‘shildi, qancha vaqt ketdi va qaysi bosqichda kutilyapti',
   hamkor:'Hamkorlar reestri: rekvizitlar, rasmlar, hujjatlar va tuzilgan shartnomalar',
-  arizalar:'Hamkorlardan kelgan shartnoma arizalari: qabul qilish, qaytarish, rad etish',
-  users:'Ro‘yxatdan o‘tgan hamkorlar: ma’lumotlar, faollik, login/parol va yozishmalar',
+  arizalar:'Filial hodimlari yuborgan hamkor arizalari: tekshirish, tasdiqlash, qaytarish yoki rad etish',
+  users:'Sayt foydalanuvchilari: hodimlar, filial rahbarlari, buxgalter va adminlar — rol, holat va yozishmalar',
   bosh:'Word shablon asosida bosh kelishuv shartnomasi',
   bonus:'Marketing mukofoti (bonus) kelishuvi va uni bekor qilish',
   qoshimcha:'Mavjud shartnomaga qo‘shimcha kelishuv',
@@ -4113,7 +4114,6 @@ function sectionMarkup(key,title,sub){
       <h2>${esc(title)}</h2>
       <p class="sub">${esc(sub)}</p>
       ${importButtonMarkup(key)}
-      <div class="hint" style="margin:6px 0 4px;">Fayldagi ustun sarlavhalari forma maydonlari nomi bilan mos bo‘lsin (masalan: «Tashkilot nomi», «STIR» va h.k.). № ustuni kerak emas — u avtomatik tayinlanadi.</div>
       <form id="form_${key}">
         ${FIELDS[key].map(f=>fieldInput(f,key)).join('')}
         <div class="actions">
@@ -5162,7 +5162,8 @@ function renderUserApp(){
 function arFieldMarkup(f, val){
   const [k,label,type,req,ph] = f;
   const lab = `<label>${esc(label)}${req?' <span style="color:var(--danger)">*</span>':' <span class="opt">(ixtiyoriy)</span>'}</label>`;
-  if(k==='filial') return `<div>${lab}<select id="ar_filial">${filialOptionsMarkup(val || (getUserSession()||{}).filial || '')}</select><div class="hint">Siz ishlaydigan filial avtomatik tanlangan.</div></div>`;
+  if(k==='filial'){ const uf = (getUserSession()||{}).filial || '';
+    return `<div>${lab}<select id="ar_filial" ${uf ? 'disabled' : ''}>${filialOptionsMarkup(uf || val || '')}</select><div class="hint">${uf ? 'Filial profilingizdan olinadi — arizada o‘zgartirib bo‘lmaydi.' : 'Siz ishlaydigan filial avtomatik tanlangan.'}</div></div>`; }
   if(type==='select') return `<div>${lab}<select id="ar_${k}"><option value="">— tanlang —</option>${ph.map(o=>`<option ${val===o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`;
   if(type==='textarea') return `<div class="full">${lab}<textarea id="ar_${k}" rows="3">${esc(val||'')}</textarea></div>`;
   if(k==='lokatsiya') return `<div class="full">${lab}<div class="loc-row"><input type="text" id="ar_${k}" value="${esc(val||'')}" placeholder="${esc(ph)}" style="flex:1;"><button type="button" class="secondary" id="arGeo" style="white-space:nowrap;padding:8px 10px;">📍 Joylashuvimni aniqlash</button></div><div class="hint">Do‘kon ichida turib bosing — xarita havolasi avtomatik yoziladi.</div></div>`;
@@ -5417,7 +5418,7 @@ function uViewMarkup(a){
   const note = a.adminIzoh && (a.status==='qaytarildi' || a.status==='rad' || a.status==='qabul')
     ? `<div class="ar-note ${a.status==='qaytarildi'?'warn':(a.status==='rad'?'bad':'good')}"><b>Admin izohi:</b> <span data-noi18n>${esc(a.adminIzoh)}</span></div>` : '';
   const msg = {
-    yangi:'Arizangiz qabul qilindi va ko‘rib chiqilmoqda. Natija shu yerda ko‘rinadi.',
+    yangi:'Arizangiz adminga yetib bordi va ko‘rib chiqilmoqda. Natija shu yerda ko‘rinadi.',
     qayta:'Tuzatilgan ariza ko‘rib chiqilmoqda.',
     qaytarildi:'Arizada kamchiliklar bor. Izohni o‘qib, «Tuzatish va qayta yuborish» tugmasini bosing.',
     qabul:'Ariza qabul qilindi. Tez orada shartnoma tayyorlanadi.',
@@ -5602,8 +5603,7 @@ function renderArDetail(){
         <p class="sub">Qaytarish yoki rad etishda sababini yozing — foydalanuvchi uni o‘z sahifasida ko‘radi.</p>
         <textarea id="arIzoh" rows="3" placeholder="Izoh / kamchiliklar (masalan: pasportning 2-sahifasi aniq emas, do‘kon tashqi rasmi yetishmaydi)">${esc(a.status==='qaytarildi'||a.status==='rad' ? (a.adminIzoh||'') : '')}</textarea>
         <div class="ar-decide">
-          ${pending ? `<button type="button" class="primary" id="arApprove">⚡ Tasdiqlash va buxgalterga yuborish</button>` : ''}
-          <button type="button" class="${pending?'secondary':'primary'}" id="arAccept" ${afterOk?'disabled':''}>✓ ${pending?'Faqat qabul qilish':'Qabul qilish'}</button>
+          ${!afterOk ? `<button type="button" class="primary" id="arApprove">⚡ Tasdiqlash va buxgalterga yuborish</button>` : ''}
           <button type="button" class="warn-btn" id="arReturn" ${final?'disabled':''}>↩ Tuzatishga qaytarish</button>
           <button type="button" class="danger-btn" id="arReject" ${final?'disabled':''}>✕ Rad etish</button>
         </div>
@@ -5626,7 +5626,6 @@ function renderArDetail(){
   const qb = document.getElementById('arQuickBux'); if(qb) qb.onclick = ()=> openApproveModal(a, true);
   const ap = document.getElementById('arApprove'); if(ap) ap.onclick = ()=> openApproveModal(a, false);
   const ae = document.getElementById('arEdit'); if(ae) ae.onclick = ()=> openApproveModal(a, false, 'edit');
-  document.getElementById('arAccept').onclick = ()=> arDecide(a, 'qabul');
   const dx = document.getElementById('arDidox'); if(dx) dx.onclick = ()=> arDecide(a, 'didox');
   const lg = document.getElementById('arLogin'); if(lg) lg.onclick = ()=> arDecide(a, 'login');
   document.getElementById('arReturn').onclick = ()=> arDecide(a, 'qaytarildi');
@@ -6086,6 +6085,12 @@ function adminUnreadTotal(){ return Object.values(adminUnread).reduce((a,b)=>a+b
 async function adminPollMessages(){
   let unread = [];
   try{ unread = (await ST.where(MSG_COL, 'readByAdmin', false)).filter(m=>m.from==='user'); }catch(e){ return; }
+  // v41: buxgalterning avtomatik holat xabarlari endi chatga yozilmaydi (bildirishnoma bo'lib chiqadi) — oldingilari o'qilgan deb belgilanadi
+  const sysBx = unread.filter(m=> m.system && m.buxDocId);
+  if(sysBx.length){
+    unread = unread.filter(m=> !(m.system && m.buxDocId));
+    if(!(typeof v28RO === 'function' && v28RO())) sysBx.forEach(m=>{ ST.set(MSG_COL, m.id, Object.assign({}, m, {readByAdmin:true})).catch(()=>{}); });
+  }
   const map = {}; unread.forEach(m=>{ map[m.userId] = (map[m.userId]||0)+1; });
   adminUnread = map;
   const first = adminSeenMsg === null;
@@ -6335,7 +6340,7 @@ function bindUsersEvents(){
 const ROLE_LABEL = {admin:'Admin', buxgalter:'Buxgalter', user:'Hodim'};
 const ADMIN_ID_KEY = STORAGE_PREFIX + 'admin_id';
 function userRole(u){ return (u && u.role) || 'user'; }
-function roleBadge(r){ const cls = {admin:'st-re', buxgalter:'st-new', user:'st-ok'}[r] || ''; return `<span class="st-badge ${cls}">${esc(ROLE_LABEL[r]||r)}</span>`; }
+function roleBadge(r){ const cls = {admin:'st-re', buxgalter:'st-new', user:'st-ok', rahbar:'st-ret', boshofis:'st-new'}[r] || ''; return `<span class="st-badge ${cls}">${esc(ROLE_LABEL[r]||r)}</span>`; }
 
 async function cloudAdminsExist(){
   try{ return (await ST.where(AR_USERS, 'role', 'admin')).filter(u=>!u.blocked).length > 0; }catch(e){ return null; }
@@ -6708,7 +6713,7 @@ function renderBuxDocsDesktop(host){
           <thead><tr><th>Tashkilot</th><th>№</th><th>Yuborilgan</th><th>Holati</th></tr></thead><tbody>
           ${rows.map(d=>`<tr data-bdoc="${d.id}" class="${d.id===bDocSel?'sel':''}">
             <td data-noi18n><div class="hk-name">${esc(d.tashkilot_nomi||'—')}</div><div class="hk-sub">STIR ${esc(d.stir||'—')}</div></td>
-            <td data-noi18n>${esc(d.raqam||'—')}</td>
+            <td data-noi18n>${esc(d.raqam||'—')}${d.renew ? `<div class="hk-sub">🔄 ${esc(t('Qayta tuzilgan'))}${d.renewOf ? ' — ' + esc(t('eski')) + ' № ' + esc(d.renewOf) : ''}</div>` : ''}</td>
             <td data-noi18n>${arFmtDT(d.sentAt)}${lastAt(d)!==d.sentAt?`<div class="hk-sub">o‘zgardi: ${arFmtDT(lastAt(d))}</div>`:''}</td>
             <td>${buxBadge(d.status)}</td></tr>`).join('')}
           </tbody></table>` : '<div class="hk-empty">Filtr bo‘yicha shartnoma topilmadi.</div>')}</div>
@@ -6770,6 +6775,7 @@ function renderBuxDocs(host){
         <button type="button" class="ua-item ${x.id===bDocSel?'sel':''}" data-bdoc="${x.id}">
           <div class="ua-item-top"><b data-noi18n>${esc(x.tashkilot_nomi||'')}</b>${buxBadge(x.status)}</div>
           <div class="ua-item-sub" data-noi18n>№ ${esc(x.raqam||'—')} · STIR ${esc(x.stir||'—')}</div>
+          ${x.renew ? `<div class="ua-item-sub" data-noi18n>🔄 ${esc(t('Qayta tuzilgan'))}${x.renewOf ? ' — ' + esc(t('eski')) + ' № ' + esc(x.renewOf) : ''}</div>` : ''}
           <div class="ua-item-sub" data-noi18n>📤 Admin yubordi: ${arFmtDT(x.sentAt)}</div>
         </button>`).join('')}</div>` : '<p class="sub" style="margin:10px 0 0;">Bu bo‘limda shartnoma yo‘q.</p>')}
     </div>`;
@@ -6797,7 +6803,7 @@ function buxDocDetailMarkup(x){
                 ['Rahbar', d.rahbar_fish],['Telefon', d.telefon_raqami],['Bank', d.bank_nomi],['Hisob raqami', d.hisob_raqami],['MFO', d.mfo],['Filial', d.filial]];
   return `<div class="card">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
-      <div><h2 style="margin:0 0 4px;" data-noi18n>${esc(x.tashkilot_nomi||'')}</h2><div class="sub" style="margin:0;" data-noi18n>№ ${esc(x.raqam||'—')} · Admin yubordi: ${arFmtDT(x.sentAt)}</div></div>
+      <div><h2 style="margin:0 0 4px;" data-noi18n>${esc(x.tashkilot_nomi||'')}</h2><div class="sub" style="margin:0;" data-noi18n>№ ${esc(x.raqam||'—')} · Admin yubordi: ${arFmtDT(x.sentAt)}</div>${x.renew ? `<div class="sub" style="margin:2px 0 0;" data-noi18n>🔄 ${esc(t('Qayta tuzilgan'))}${x.renewOf ? ' — ' + esc(t('eski')) + ' № ' + esc(x.renewOf) : ''}</div>` : ''}</div>
       ${buxBadge(x.status)}
     </div>
     <button type="button" class="bx-pdf" id="bxOpenPdf">
@@ -6839,7 +6845,8 @@ function bindBuxDocDetail(x){
       await ST.set(BUX_COL, x.id, cur);
       Object.assign(x, cur);
       { const bd = bDocs.find(d=>d.id===x.id); if(bd && bd!==x) Object.assign(bd, cur); }
-      try{ await msgSend(u.id, 'user', `📄 «${x.tashkilot_nomi}» (№ ${x.raqam}) — ${BUX_STATUS[ns].l}${izoh.trim()?'\nIzoh: '+izoh.trim():''}`, {userIsm:u.ism, userLogin:u.login, system:true, buxDocId:x.id}); }catch(e){}
+      // v41: adminga chat xabari yozilmaydi — faqat bildirishnoma (Telegram); saytda admin uni toast ko'rinishida ko'radi
+      try{ if(typeof notify === 'function') notify({role:'admin'}, `📄 ${u.ism || 'Buxgalter'}: «${x.tashkilot_nomi}» (№ ${x.raqam}) — ${BUX_STATUS[ns].l}${izoh.trim()?'\nIzoh: '+izoh.trim():''}`); }catch(e){}
       await arSyncFromBux(x, ns, izoh.trim(), 'Buxgalter: '+(u.ism||u.login));
       logAct('bux.' + ns, {type:'shartnoma', id:x.id, name:x.tashkilot_nomi, stir:x.stir}, `№ ${x.raqam}${izoh.trim() ? ' · ' + izoh.trim() : ''}`);
       window.__bxBusy = false;
@@ -7404,7 +7411,7 @@ function openApproveModal(a, alreadyAccepted, modeArg){
   ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true" style="max-width:760px;">
     <div class="modal-head"><h3>${title}</h3><button type="button" class="modal-x" id="apvX" title="Yopish">✕</button></div>
     <div class="modal-body"><form id="apvF" onsubmit="return false">
-      <p class="sub" style="margin-top:0;">${mode==='edit' ? 'Hamkor kiritgan ma’lumotlardagi xatolarni shu yerda tuzating. O‘zgarishlar ariza tarixida ko‘rinadi.' :
+      <p class="sub" style="margin-top:0;">${mode==='edit' ? 'Hodim kiritgan ma’lumotlardagi xatolarni shu yerda tuzating. O‘zgarishlar ariza tarixida ko‘rinadi.' :
         (mode==='approve' ? 'Avval ma’lumotlarni tekshiring va kerak bo‘lsa tuzating. So‘ng ariza qabul qilinadi, hamkor ro‘yxatga qo‘shiladi, ' : 'Ma’lumotlarni tekshiring. ') +
         'Bosh kelishuv shu ma’lumotlardan tuziladi va PDF buxgalterga yuboriladi.'}</p>
       <div class="apv-sec">Ariza ma’lumotlari <span class="hk-sub" id="apvChg"></span></div>
@@ -7559,7 +7566,7 @@ function openApproveModal(a, alreadyAccepted, modeArg){
 const FLOW_STAGES = [
   {k:'keldi',     t:'Ariza keldi',       who:'admin',     sla:24},
   {k:'tekshiruv', t:'Tekshirilmoqda',    who:'admin',     sla:24},
-  {k:'tuzatish',  t:'Tuzatish kerak',    who:'hamkor',    sla:72, side:'warn'},
+  {k:'tuzatish',  t:'Tuzatish kerak',    who:'hodim',     sla:72, side:'warn'},
   {k:'buxgalter', t:'Buxgalterda',       who:'buxgalter', sla:24},
   {k:'didox',     t:'Didoxga yuborildi', who:'hamkor imzosi', sla:72},
   {k:'imzo',      t:'Imzolandi',         who:'admin (login)', sla:24},
@@ -7940,7 +7947,7 @@ function bindDocReview(host, a){
 function docReviewSummary(a){
   const r = a.docReview || {}; const shown = AR_DOCS.filter(d=> d.min || (a.files||[]).some(f=>f.docType===d.k));
   const ok = shown.filter(d=>(r[d.k]||{}).st==='ok').length, bad = shown.filter(d=>(r[d.k]||{}).st==='bad').length;
-  if(!ok && !bad) return `<span class="hk-sub">Har bir hujjat tagidagi «✓ To‘g‘ri» yoki «✕ Noto‘g‘ri» tugmasini bosing. Noto‘g‘ri belgilanganlar qaytarishda hamkorga avtomatik yoziladi.</span>`;
+  if(!ok && !bad) return `<span class="hk-sub">Har bir hujjat tagidagi «✓ To‘g‘ri» yoki «✕ Noto‘g‘ri» tugmasini bosing. Noto‘g‘ri belgilanganlar qaytarishda hodimga avtomatik yoziladi.</span>`;
   return `<span class="rv-sum-ok">✓ ${ok} ta to‘g‘ri</span>${bad?` <span class="rv-sum-bad">✕ ${bad} ta noto‘g‘ri</span>`:''} <span class="hk-sub">/ ${shown.length} ta hujjat</span>`;
 }
 // hamkor qayta yuborganda: o'zgargan guruhlarning bahosi tozalanadi, o'zgarmaganlari qoladi
@@ -8021,7 +8028,7 @@ function offerQoshimchaFor(rec, before){
 const SLA_DEFAULT = {ariza:24, tuzatish:72, noBux:24, bux:24, didox:72, didoxAdmin:120, login:24};
 const SLA_LABELS = [
   ['ariza',      'Admin arizani ko‘rib chiqishi',           'Admin'],
-  ['tuzatish',   'Hamkor arizani tuzatishi',                 'Hamkor va admin'],
+  ['tuzatish',   'Hodim arizani tuzatishi',                  'Hodim va admin'],
   ['noBux',      'Qabul qilingan arizaga shartnoma yuborish', 'Admin'],
   ['bux',        'Buxgalter shartnomani Didox’ga yuborishi', 'Buxgalter'],
   ['didox',      'Hamkor imzosini kutish',                   'Buxgalter'],
@@ -8170,7 +8177,7 @@ function rpEvents(a){
 }
 const RP_SEGS = [
   ['tekshiruv',  'Admin ko‘rib chiqishi',         'Admin'],
-  ['tuzatish',   'Hamkor tuzatishi',               'Hamkor'],
+  ['tuzatish',   'Hodim tuzatishi',                'Hodim'],
   ['tayyorlash', 'Shartnoma tayyorlash',           'Admin'],
   ['buxgalter',  'Didox’ga yuborish',              'Buxgalter'],
   ['imzo',       'Hamkor imzosi (Didox)',          'Hamkor'],
@@ -11518,15 +11525,24 @@ function monCompute(admin, registry, myFil){
   (registry||[]).forEach(r=>{ const d = r.data||{}, s = String(d.stir||'').replace(/\D/g,''); if(!s || inFile.has(s)) return; const f = monFilName(d.filial); if(!inScope(f)) return; if(never.some(x=>x.stir===s)) return;
     never.push({stir:s, n:d.tashkilot_nomi||'—', b:d.brend||'', f:f||'—', reg:true, c:0, s:0, ca:0, sa:0, first:'', last:'', never:true}); });
   const stopLim = monAddDays(ref, -MV.stop);
-  stores.forEach(x=>{ x.stopped = x.last < stopLim; x.idle = monDiffDays(x.last, ref); });
+  // v40: holat fayldagi oxirgi sanaga nisbatan: Faol — oxirgi N kunda shartnoma tuzgan, To'xtagan — undan oldin tuzgan, Nofaol — hech tuzmagan.
+  // Uchalasi bir-birini kesmaydi: Faol + To'xtagan + Nofaol = jami do'konlar
+  stores.forEach(x=>{ x.stopped = x.last < stopLim; x.active = !x.stopped; x.idle = monDiffDays(x.last, ref); });
   // filiallar
-  [...stores, ...never].forEach(x=>{ const k = fKey(x.f) || '—'; const a = filAgg[k] = filAgg[k] || {f:x.f, reg:0, act:0, c:0, s:0, stop:0, never:0};
-    if(x.reg) a.reg++; if(x.c) a.act++; a.c += x.c; a.s += x.s; if(x.never) a.never++; else if(x.stopped) a.stop++; });
+  [...stores, ...never].forEach(x=>{ const k = fKey(x.f) || '—'; const a = filAgg[k] = filAgg[k] || {f:x.f, tot:0, reg:0, noreg:0, act:0, c:0, s:0, stop:0, never:0};
+    a.tot++; if(x.reg) a.reg++; else a.noreg++; a.c += x.c; a.s += x.s; if(x.never) a.never++; else if(x.stopped) a.stop++; else a.act++; });
   const tot = stores.reduce((a,x)=>({c:a.c+x.c, s:a.s+x.s}), {c:0, s:0});
-  return {from, to, ref, stores, never, trend, fil:Object.values(filAgg).sort((a,b)=> b.c-a.c || b.reg-a.reg), tot, act:stores.filter(x=>x.c).length,
+  return {from, to, ref, stores, never, trend, fil:Object.values(filAgg).sort((a,b)=> b.c-a.c || b.tot-a.tot), tot, act:stores.filter(x=>x.active).length, actP:stores.filter(x=>x.c).length,
     stopped:stores.filter(x=>x.stopped).length, regCount:[...stores, ...never].filter(x=>x.reg).length, scopeFil:fil};
 }
 /* ---------- Ko'rinish ---------- */
+function monQuickOn(k){
+  if(!MON) return false;
+  if(k==='all') return !MV.from && !MV.to;
+  if(MV.to !== MON.to) return false;
+  if(k==='m') return MV.from === MON.to.slice(0,8) + '01';
+  return MV.from === monAddDays(MON.to, -(Number(k)-1));
+}
 function monFilialList(){
   const m = new Map();
   (DB.hamkor||[]).forEach(r=>{ const f = monFilName((r.data||{}).filial); if(f) m.set(fKey(f), f); });
@@ -11564,7 +11580,7 @@ function monDonut(rows){
     <div class="mon-legend">${parts.map((p,i)=>`<div><i style="background:${colors[i]}"></i><span data-noi18n>${esc(p.l)}</span><b data-noi18n>${Math.round(p.v/tot*100)}%</b></div>`).join('')}</div></div>`;
 }
 function monStoreList(R){
-  let L = MV.grp==='never' ? R.never.slice() : R.stores.filter(x=> MV.grp==='act' ? x.c : MV.grp==='stop' ? x.stopped : MV.grp==='noreg' ? !x.reg : true);
+  let L = MV.grp==='never' ? R.never.slice() : R.stores.filter(x=> MV.grp==='act' ? x.active : MV.grp==='per' ? x.c : MV.grp==='stop' ? x.stopped : MV.grp==='noreg' ? !x.reg : true);
   if(MV.grp==='all') L = L.concat(R.never);
   const q = MV.q.trim().toLowerCase();
   if(q) L = L.filter(x=> [x.n, x.b, x.stir, x.f].some(v=> String(v||'').toLowerCase().includes(q)));
@@ -11646,34 +11662,34 @@ async function renderMonitor(host, admin){
   const tools = `<div class="card rp-card"><div class="rp-fil-tools mon-tools">
       <label>Sanadan<input type="date" id="monFrom" value="${esc(MV.from)}" min="${MON.from}" max="${MON.to}"></label>
       <label>Sanagacha<input type="date" id="monTo" value="${esc(MV.to)}" min="${MON.from}" max="${MON.to}"></label>
-      <span class="mon-quick">${[['all','Butun davr'],['30','Oxirgi 30 kun'],['7','Oxirgi 7 kun'],['m','Shu oy']].map(([k,l])=>`<button type="button" class="hk-tool" data-mq="${k}">${esc(l)}</button>`).join('')}</span>
+      <span class="mon-quick">${[['all','Butun davr'],['m','Shu oy'],['30','Oxirgi 30 kun'],['7','Oxirgi 7 kun'],['1','Oxirgi kun']].map(([k,l])=>`<button type="button" class="hk-tool ${monQuickOn(k)?'on':''}" data-mq="${k}">${esc(l)}</button>`).join('')}</span>
       ${filOpts}
     </div></div>`;
   const avg = R.tot.c ? R.tot.s / R.tot.c : 0;
   const kpi = (l, v, sub, mk)=> `<div class="card rp-kpi${mk?' mon-kpi-link':''}" ${mk?`data-mk="${mk}" role="button" tabindex="0" title="${esc(t('Ro‘yxatni ochish'))}"`:''}><span>${esc(l)}</span><b data-noi18n>${v}</b>${sub?`<span class="rp-d" data-noi18n>${sub}</span>`:''}${mk?`<span class="mon-kpi-more">${esc(t('Ro‘yxat va Excel'))} →</span>`:''}</div>`;
   const kpis = `<div class="rp-kpis">
-      ${kpi('Shartnomalar', R.tot.c.toLocaleString('ru-RU').replace(/,/g,' '), `${boshPlainDate(R.from)} — ${boshPlainDate(R.to)}`)}
+      ${kpi('Shartnomalar', R.tot.c.toLocaleString('ru-RU').replace(/,/g,' '), `${boshPlainDate(R.from)} — ${boshPlainDate(R.to)} · ${R.actP} ${t('ta do‘kon')}`)}
       ${kpi('Jami summa', monShort(R.tot.s), monMoney(R.tot.s) + ' so‘m')}
       ${kpi('O‘rtacha shartnoma', monShort(avg), 'so‘m')}
-      ${kpi('Faol do‘konlar', R.act, 'davrda kamida 1 ta shartnoma', 'act')}
+      ${kpi('Faol do‘konlar', R.act, `${t('oxirgi')} ${MV.stop} ${t('kunda shartnoma tuzgan')}`, 'act')}
       ${kpi('To‘xtagan do‘konlar', R.stopped, `${MV.stop} kundan beri shartnoma yo‘q`, 'stop')}
-      ${kpi('Nofaol hamkorlar', R.never.length, `davrda shartnomasi yo‘q · ro‘yxatdagi ${R.regCount} ta hamkordan`, 'never')}
-    </div>`;
+      ${kpi('Nofaol hamkorlar', R.never.length, `${t('hech shartnoma tuzmagan')} · ${t('ro‘yxatdagi')} ${R.regCount} ${t('ta hamkordan')}`, 'never')}
+    </div>
+    <p class="hint mon-sum-note" data-noi18n>${esc(t('Do‘konlar holati'))} (${boshPlainDate(R.ref)} ${esc(t('holatiga'))}): ${esc(t('Faol'))} ${R.act} + ${esc(t('To‘xtagan'))} ${R.stopped} + ${esc(t('Nofaol'))} ${R.never.length} = <b>${R.act + R.stopped + R.never.length}</b> ${esc(t('ta do‘kon'))}${R.stores.filter(x=>!x.reg).length ? ` (${esc(t('shundan ro‘yxatda yo‘q'))}: ${R.stores.filter(x=>!x.reg).length})` : ''}</p>`;
   const topC = R.stores.filter(x=>x.c).sort((a,b)=> b.c-a.c || b.s-a.s).slice(0,10);
   const topS = R.stores.filter(x=>x.c).sort((a,b)=> b.s-a.s || b.c-a.c).slice(0,10);
-  const tops = `<div class="rp-cols">
-      <div class="card rp-card"><h3>TOP-10: eng ko‘p shartnoma tuzgan do‘konlar</h3><p class="sub">Tanlangan davr bo‘yicha</p>${topC.length ? monBars(topC, x=>x.c, n=>n, x=>`${x.f} · ${monShort(x.s)} so‘m`) : '<p class="hk-sub">Ma’lumot yo‘q.</p>'}</div>
-      <div class="card rp-card"><h3>TOP-10: eng ko‘p summa chiqargan do‘konlar</h3><p class="sub">Tanlangan davr bo‘yicha, so‘m</p>${topS.length ? monBars(topS, x=>x.s, n=>monShort(n), x=>`${x.f} · ${x.c} ta shartnoma`) : '<p class="hk-sub">Ma’lumot yo‘q.</p>'}</div>
-    </div>`;
+  const bySum = MV.top === 's';
+  const tops = `<div class="card rp-card"><div class="pf-ch-head"><div><h3>TOP-10 do‘konlar</h3><p class="sub">${bySum ? 'Eng ko‘p summa chiqarganlar, so‘m' : 'Eng ko‘p shartnoma tuzganlar'} · tanlangan davr</p></div>
+      <div class="ar-chips"><button type="button" class="ar-chip ${bySum?'':'on'}" data-mtop="c">${esc(t('Soni bo‘yicha'))}</button><button type="button" class="ar-chip ${bySum?'on':''}" data-mtop="s">${esc(t('Summa bo‘yicha'))}</button></div></div>
+      ${(bySum ? topS : topC).length ? (bySum ? monBars(topS, x=>x.s, n=>monShort(n), x=>`${x.f} · ${x.c} ta shartnoma`) : monBars(topC, x=>x.c, n=>n, x=>`${x.f} · ${monShort(x.s)} so‘m`)) : '<p class="hk-sub">Ma’lumot yo‘q.</p>'}</div>`;
   const trend = `<div class="card rp-card"><h3>Shartnomalar dinamikasi</h3>${monTrendMarkup(R)}</div>`;
-  const filT = R.fil.reduce((a,x)=>({reg:a.reg+x.reg, act:a.act+x.act, c:a.c+x.c, s:a.s+x.s, stop:a.stop+x.stop, never:a.never+x.never}), {reg:0, act:0, c:0, s:0, stop:0, never:0});
-  const filCard = `<div class="rp-cols mon-fil">
-      <div class="card rp-card"><h3>Filiallar bo‘yicha</h3><p class="sub">Har bir filialga tegishli hamkor do‘konlar (filial — hamkorlar ro‘yxatidan)</p>
-        <div class="hk-table-wrap"><table class="srv-table"><thead><tr><th>№</th><th>Filial</th><th style="text-align:right">Do‘konlar</th><th style="text-align:right">Faol</th><th style="text-align:right">Shartnoma</th><th style="text-align:right">Summa</th><th style="text-align:right">To‘xtagan</th><th style="text-align:right">Hech tuzmagan</th></tr></thead>
-        <tbody>${R.fil.map((x,i)=>`<tr><td class="hk-sub" data-noi18n>${i+1}</td><td data-noi18n>${esc(x.f)}<div class="rp-mini"><i style="width:${(x.c/Math.max(1,R.fil[0].c)*100).toFixed(1)}%"></i></div></td><td style="text-align:right" data-noi18n>${x.reg}</td><td style="text-align:right" data-noi18n>${x.act}</td><td style="text-align:right" data-noi18n><b>${x.c}</b></td><td style="text-align:right" data-noi18n>${monShort(x.s)}</td><td style="text-align:right" data-noi18n>${x.stop||''}</td><td style="text-align:right" data-noi18n>${x.never||''}</td></tr>`).join('')}</tbody>
-        <tfoot><tr class="rp-total"><td></td><td><b>Jami</b></td><td style="text-align:right" data-noi18n><b>${filT.reg}</b></td><td style="text-align:right" data-noi18n><b>${filT.act}</b></td><td style="text-align:right" data-noi18n><b>${filT.c}</b></td><td style="text-align:right" data-noi18n><b>${monShort(filT.s)}</b></td><td style="text-align:right" data-noi18n><b>${filT.stop}</b></td><td style="text-align:right" data-noi18n><b>${filT.never}</b></td></tr></tfoot></table></div></div>
-      <div class="card rp-card"><h3>Shartnomalar ulushi</h3><p class="sub">Filiallar bo‘yicha, tanlangan davr</p>${monDonut(R.fil)}</div>
-    </div>`;
+  // v40: filiallar jadvali — Do'konlar = Faol + To'xtagan + Nofaol; ulush ustuni (aylana diagramma o'rniga)
+  const filT = R.fil.reduce((a,x)=>({tot:a.tot+x.tot, noreg:a.noreg+x.noreg, act:a.act+x.act, c:a.c+x.c, s:a.s+x.s, stop:a.stop+x.stop, never:a.never+x.never}), {tot:0, noreg:0, act:0, c:0, s:0, stop:0, never:0});
+  const shr = x=> filT.c ? (x.c / filT.c * 100).toFixed(1).replace('.', ',') + '%' : '—';
+  const filCard = (!admin && R.scopeFil) || R.fil.length < 2 ? '' : `<div class="card rp-card mon-fil"><h3>Filiallar bo‘yicha</h3><p class="sub">Do‘konlar = Faol + To‘xtagan + Nofaol (holat — oxirgi ${MV.stop} kun bo‘yicha) · «Shartnoma», «Summa», «Ulushi» — tanlangan davr · filial — hamkorlar ro‘yxatidan</p>
+        <div class="hk-table-wrap"><table class="srv-table"><thead><tr><th>№</th><th>Filial</th><th style="text-align:right">Do‘konlar</th><th style="text-align:right">Faol</th><th style="text-align:right">To‘xtagan</th><th style="text-align:right">Nofaol</th><th style="text-align:right">Shartnoma</th><th style="text-align:right">Summa</th><th style="text-align:right">Ulushi</th></tr></thead>
+        <tbody>${R.fil.map((x,i)=>`<tr><td class="hk-sub" data-noi18n>${i+1}</td><td data-noi18n>${esc(x.f)}<div class="rp-mini"><i style="width:${(x.c/Math.max(1,R.fil[0].c)*100).toFixed(1)}%"></i></div></td><td style="text-align:right" data-noi18n>${x.tot}${x.noreg ? `<div class="hk-sub" title="${esc(t('Hamkorlar ro‘yxatida yo‘q, lekin shartnoma tuzgan'))}">${esc(t('ro‘yxatda yo‘q'))}: ${x.noreg}</div>` : ''}</td><td style="text-align:right" data-noi18n>${x.act||''}</td><td style="text-align:right" data-noi18n>${x.stop||''}</td><td style="text-align:right" data-noi18n>${x.never||''}</td><td style="text-align:right" data-noi18n><b>${x.c}</b></td><td style="text-align:right" data-noi18n>${monShort(x.s)}</td><td style="text-align:right" data-noi18n>${shr(x)}</td></tr>`).join('')}</tbody>
+        <tfoot><tr class="rp-total"><td></td><td><b>Jami</b></td><td style="text-align:right" data-noi18n><b>${filT.tot}</b></td><td style="text-align:right" data-noi18n><b>${filT.act}</b></td><td style="text-align:right" data-noi18n><b>${filT.stop}</b></td><td style="text-align:right" data-noi18n><b>${filT.never}</b></td><td style="text-align:right" data-noi18n><b>${filT.c}</b></td><td style="text-align:right" data-noi18n><b>${monShort(filT.s)}</b></td><td style="text-align:right" data-noi18n><b>100%</b></td></tr></tfoot></table></div></div>`;
   // kunlik
   const dRows = (MON.days[MV.day]||[]).map(([i,c,s])=>{ const x = R.stores.find(y=>y.i===i); return x ? {x, c, s} : null; }).filter(Boolean).sort((a,b)=> b.c-a.c || b.s-a.s);
   const dTot = dRows.reduce((a,r)=>({c:a.c+r.c, s:a.s+r.s}), {c:0, s:0});
@@ -11689,10 +11705,10 @@ async function renderMonitor(host, admin){
   const list = monStoreList(R);
   const pages = Math.max(1, Math.ceil(list.length / MV.per)); if(MV.page > pages) MV.page = pages;
   const rows = list.slice((MV.page-1)*MV.per, MV.page*MV.per);
-  const cntG = {all:R.stores.length + R.never.length, act:R.act, stop:R.stopped, never:R.never.length, noreg:R.stores.filter(x=>!x.reg).length};
+  const cntG = {all:R.stores.length + R.never.length, per:R.actP, act:R.act, stop:R.stopped, never:R.never.length, noreg:R.stores.filter(x=>!x.reg).length};
   const chip = (k,l)=> `<button type="button" class="ar-chip ${MV.grp===k?'on':''}" data-mg="${k}">${esc(l)}<span class="ar-chip-n" data-noi18n>${cntG[k]}</span></button>`;
-  const storesCard = `<div class="card rp-card"><h3>Barcha do‘konlar</h3><p class="sub">«Shartnoma» va «Summa» — tanlangan davr; «Oxirgi shartnoma» — butun ma’lumot bo‘yicha</p>
-      <div class="ar-chips">${chip('all','Hammasi')}${chip('act','Faol')}${chip('stop','To‘xtagan')}${chip('never','Nofaol')}${cntG.noreg ? chip('noreg','Ro‘yxatda yo‘q') : ''}</div>
+  const storesCard = `<div class="card rp-card"><h3>Barcha do‘konlar</h3><p class="sub">«Shartnoma» va «Summa» — tanlangan davr; «Oxirgi shartnoma» va «Holati» — butun ma’lumot bo‘yicha. Bir kunlik ro‘yxat uchun: «Oxirgi kun» yoki sanalarni tanlang → «Davrda shartnoma tuzgan».</p>
+      <div class="ar-chips">${chip('all','Hammasi')}${chip('per','Davrda shartnoma tuzgan')}${chip('act','Faol')}${chip('stop','To‘xtagan')}${chip('never','Nofaol')}${cntG.noreg ? chip('noreg','Ro‘yxatda yo‘q') : ''}</div>
       <div class="rp-fil-tools" style="margin-top:8px;">
         <div class="hk-search" style="flex:1;min-width:220px;">${ICONS.search}<input type="search" id="monQ" placeholder="Do‘kon nomi, brend, STIR…" value="${esc(MV.q)}"></div>
         <label>Saralash<select id="monSort">${[['c','Shartnomalar soni'],['s','Summa'],['last','Oxirgi shartnoma (yangi)'],['idle','Eng uzoq to‘xtagan'],['n','Nomi (A–Z)']].map(([v,l])=>`<option value="${v}" ${MV.sort===v?'selected':''}>${esc(l)}</option>`).join('')}</select></label>
@@ -11704,7 +11720,7 @@ async function renderMonitor(host, admin){
           <td style="text-align:right" data-noi18n><b>${x.c||''}</b>${x.ca && x.ca!==x.c?`<div class="hk-sub">jami ${x.ca}</div>`:''}</td><td style="text-align:right" data-noi18n>${x.s?monMoney(x.s):''}</td><td data-noi18n>${x.last?boshPlainDate(x.last):'—'}</td><td>${monHolat(x)}</td></tr>`).join('')}</tbody></table></div>
         ${bPagerMarkup(MV.page, pages, list.length, MV.per, 'm')}` : '<p class="hk-sub">Topilmadi.</p>'}
     </div>`;
-  host.innerHTML = head + tools + kpis + trend + tops + filCard + daily + storesCard;
+  host.innerHTML = head + tools + kpis + trend + tops + filCard + storesCard;
   monBind(host, admin, R, list, dRows);
   i18nApply(host);
 }
@@ -11729,6 +11745,7 @@ function monBind(host, admin, R, list, dRows){
   monBindNotes(host, R, re);
   host.querySelectorAll('[data-mk]').forEach(b=>{ b.onclick = ()=> monListModal(b.dataset.mk, R); b.onkeydown = e=>{ if(e.key==='Enter') monListModal(b.dataset.mk, R); }; });
   host.querySelectorAll('[data-mg]').forEach(b=> b.onclick = ()=>{ MV.grp = b.dataset.mg; MV.page = 1; re(); });
+  host.querySelectorAll('[data-mtop]').forEach(b=> b.onclick = ()=>{ MV.top = b.dataset.mtop; re(); });
   const q = v('monQ'); if(q) q.oninput = ()=>{ MV.q = q.value; MV.page = 1; clearTimeout(q._t); q._t = setTimeout(()=>{ const pos = q.selectionStart; monRerender(admin); setTimeout(()=>{ const q2 = document.getElementById('monQ'); if(q2){ q2.focus(); try{ q2.setSelectionRange(pos,pos); }catch(e){} } }, 30); }, 250); };
   if(v('monSort')) v('monSort').onchange = ()=>{ MV.sort = v('monSort').value; re(); };
   if(v('monStop')) v('monStop').onchange = ()=>{ MV.stop = Number(v('monStop').value)||30; monSaveView(); re(); };
@@ -11747,10 +11764,10 @@ function monListModal(kind, R){
   const T = {act:'Faol do‘konlar', stop:'To‘xtagan do‘konlar', never:'Nofaol hamkorlar'}[kind];
   const base = kind==='never' ? R.never.slice().sort((a,b)=> String(a.f).localeCompare(String(b.f)) || a.n.localeCompare(b.n))
     : kind==='stop' ? R.stores.filter(x=> x.stopped).sort((a,b)=> b.idle - a.idle)
-    : R.stores.filter(x=> x.c).sort((a,b)=> b.c - a.c || b.s - a.s);
+    : R.stores.filter(x=> x.active).sort((a,b)=> b.c - a.c || b.s - a.s || String(b.last).localeCompare(String(a.last)));
   const sub = kind==='never' ? 'Hamkorlar ro‘yxatida bor, lekin yuklangan fayl davrida birorta ham nasiya shartnomasi rasmiylashtirmagan.'
     : kind==='stop' ? `Oxirgi ${MV.stop} kunda (${boshPlainDate(monAddDays(R.ref, -MV.stop))} dan keyin) birorta ham shartnoma tuzmagan do‘konlar.`
-    : `${boshPlainDate(R.from)} — ${boshPlainDate(R.to)} davrida kamida 1 ta shartnoma tuzgan do‘konlar.`;
+    : `Oxirgi ${MV.stop} kunda (${boshPlainDate(monAddDays(R.ref, -MV.stop))} dan keyin) kamida 1 ta shartnoma tuzgan do‘konlar. «Shartnoma (davr)» — tanlangan davr bo‘yicha.`;
   const fils = [...new Set(base.map(x=> x.f))].sort((a,b)=> String(a).localeCompare(String(b)));
   const m = document.createElement('div'); m.className = 'modal-back'; m.id = 'monListModal';
   m.innerHTML = `<div class="modal" style="max-width:980px;"><div class="modal-head"><h3>${esc(t(T))} <span class="nav-cnt" data-noi18n id="mlCnt">${base.length}</span></h3><button type="button" class="modal-x" id="mlX">✕</button></div>
@@ -12158,6 +12175,8 @@ async function renderPortfel(host, admin){
   if(!admin && !u.filial){ host.innerHTML = head + uFilialAsk(); bindUFilialAsk(); pfBind(host, admin); i18nApply(host); return; }
   const R = pfCompute(admin, registry, u.filial);
   const T = R.T, m = T.m;
+  // v40: butun portfel ko'rinishida mijozlar takrorlanmasdan sanaladi (bir mijoz 2 ta do'kondan olgan bo'lsa ham — 1 ta)
+  if(!R.fil && !PV.prod && PF.clients && Array.isArray(PF.clientsB)){ m[PM.cl] = PF.clients; PF.clientsB.forEach((v, i)=> m[PM.cb0 + i] = v); pfDerive(T); }
   // oldingi kun bilan solishtirish
   const hist = (PFH||[]).filter(x=> x.d < PF.asOf);
   const prevH = hist[hist.length - 1];
@@ -12184,12 +12203,11 @@ async function renderPortfel(host, admin){
   const disc = `<div class="rp-cols">
       <div class="card rp-card"><h3>Mijozlar to‘lov intizomi</h3><p class="sub">Har bir mijoz eng ko‘p kechiktirgan shartnomasi bo‘yicha</p>
         <div class="pf-dn-row">${pfDonut(bpc, pfP(T.good, 0), t('o‘z vaqtida to‘laydi'))}
-          <div class="pf-leg">${PF_BUCKETS.map((b, i)=>`<div class="pf-leg-r"><i style="background:${PF_BC[i]}"></i><span>${esc(t(b.l))}<small>${pfN(m[PM.b0 + b.k])} ${esc(t('shartnoma'))} · ${monShort(m[PM.b0od + b.k])}</small></span><b data-noi18n>${pfN(m[PM.cb0 + b.k])}</b><em data-noi18n>${pfP(m[PM.cb0 + b.k] / Math.max(1, m[PM.cl]) * 100)}</em></div>`).join('')}
+          <div class="pf-leg">${PF_BUCKETS.map((b, i)=>`<div class="pf-leg-r"><i style="background:${PF_BC[i]}"></i><span>${esc(t(b.l))}<small>${pfN(m[PM.b0 + b.k])} ${esc(t('shartnoma'))} · ${monShort(m[PM.b0od + b.k])} <span class="pf-sp">(${pfP(m[PM.od] ? m[PM.b0od + b.k] / m[PM.od] * 100 : 0)})</span></small></span><b data-noi18n>${pfN(m[PM.cb0 + b.k])}</b><em data-noi18n>${pfP(m[PM.cb0 + b.k] / Math.max(1, m[PM.cl]) * 100)}</em></div>`).join('')}
             <div class="pf-leg-r pf-leg-t"><i></i><span>${esc(t('Jami mijoz'))}</span><b data-noi18n>${pfN(m[PM.cl])}</b><em>100%</em></div></div></div></div>
-      <div class="card rp-card"><h3>Qarz sifati</h3><p class="sub">Qoldiq qarz kechikish kunlari bo‘yicha va bank tasnifi</p>
-        <div class="pf-dn-row">${pfDonut(bpo, pfP(T.par30), t('PAR 30'))}${pfLegend(bpo, m[PM.od], monShort)}</div>
-        <h4 class="pf-h4">${esc(t('Bank tasnifi («Тип классификации»), shartnomalar'))}</h4>${pfClsBars(cpp, m[PM.n])}
-        <div class="pf-mini-kpi"><div><span>PAR 90</span><b data-noi18n>${pfP(T.par90)}</b></div><div><span>${esc(t('Shundan hisobdan chiqarilgan'))}</span><b data-noi18n>${monShort(m[PM.woff])}</b></div><div><span>${esc(t('Berilgan summa'))}</span><b data-noi18n>${monShort(m[PM.sum])}</b></div></div>
+      <div class="card rp-card"><h3>Qarz sifati</h3><p class="sub">${esc(t('Bank tasnifi va asosiy ko‘rsatkichlar · kechikish bo‘yicha qarz summalari — chapdagi jadvalda'))}</p>
+        <h4 class="pf-h4" style="margin-top:4px;">${esc(t('Bank tasnifi («Тип классификации»), shartnomalar'))}</h4>${pfClsBars(cpp, m[PM.n])}
+        <div class="pf-mini-kpi"><div><span>PAR 30</span><b data-noi18n>${pfP(T.par30)}</b></div><div><span>PAR 90</span><b data-noi18n>${pfP(T.par90)}</b></div><div><span>${esc(t('Shundan hisobdan chiqarilgan'))}</span><b data-noi18n>${monShort(m[PM.woff])}</b></div><div><span>${esc(t('Berilgan summa'))}</span><b data-noi18n>${monShort(m[PM.sum])}</b></div></div>
       </div></div>`;
   // dinamika — chiziqli grafik
   const hs = (PFH||[]).slice(-60).map(x=> ({d:x.d, v:pfHistFor(x, R.fil)})).filter(x=> x.v);
@@ -13030,7 +13048,7 @@ async function renderStaff(host){
       </tbody></table></div>
       ${!STF.tabelAt ? '<p class="hint">Hodimlar tabeli hali yuklanmagan — admin yuklagach, filialingizdagi barcha hodimlar shu yerda ko‘rinadi.</p>' : ''}
     </div></div>
-    <div class="ua-side" id="stfDetail">${sel ? '' : `<div class="card"><div class="hk-empty">${ICONS.user}<b>Hodimni tanlang</b><span>Akkaunti bor hodimni bossangiz — unga topshiriq berish va yozishish oynasi shu yerda ochiladi.</span></div></div>`}</div></div>`;
+    <div class="ua-side" id="stfDetail">${sel ? '' : `<div class="card"><div class="hk-empty">${ICONS.user}<b>Hodimni tanlang</b><span>Akkaunti bor hodimni bossangiz — u bilan yozishish oynasi shu yerda ochiladi.</span></div></div>`}</div></div>`;
   const re = ()=> renderStaff(host);
   host.querySelectorAll('[data-sflt]').forEach(b=> b.onclick = ()=>{ STF.flt = b.dataset.sflt; re(); });
   const sq = document.getElementById('stfQ'); sq.oninput = ()=>{ STF.q = sq.value; clearTimeout(sq._t); sq._t = setTimeout(()=>{ const p = sq.selectionStart; re().then(()=>{ const x = document.getElementById('stfQ'); if(x){ x.focus(); try{ x.setSelectionRange(p, p); }catch(e){} } }); }, 250); };
@@ -13140,6 +13158,7 @@ async function bxAutoHamkor(opts){
   try{
     if(typeof arCloudInitPromise !== 'undefined' && arCloudInitPromise) await arCloudInitPromise.catch(()=>{});
     const list = await ST.all(BUX_COL).catch(()=> []);
+    try{ v41BuxNotify(list); }catch(e){ console.warn(e); }
     const cutoff = new Date(Date.now() - 30 * 86400e3).toISOString();
     const todo = list.filter(x=> (x.tur || 'bosh') === 'bosh' && x.status === 'tasdiq' && !x.hamkorId && !x.hamkorSkip &&
       String(((x.history || []).filter(h=> h.status === 'tasdiq').slice(-1)[0] || {}).at || x.updatedAt || '') >= cutoff);
@@ -13830,17 +13849,19 @@ function pfAgeBuild(rec, groups, reg, asOf){
       const A = P[cell] = P[cell] || new Array(PA.LEN).fill(0);
       A[PA.n]++; A[PA.sum] += sum; A[PA.od] += od; A[PA.over] += over;
       if(bk >= 2) A[PA.od30] += od; if(bk === 4) A[PA.od90] += od; if(bk > 0) A[PA.late]++;
-      const k = basis + '\u0001' + fil + '\u0001' + G.p + '\u0001' + cell;
-      let m = CL.get(k); if(!m){ m = new Map(); CL.set(k, m); }
-      const cur = m.get(pin); m.set(pin, [Math.max(cur ? cur[0] : -1, bk), age]);
+      // v40: mijoz birinchi uchragan katakda bir marta sanaladi, kechikish guruhi — barcha shartnomalari bo'yicha eng yomoni
+      const ck = basis + '\u0001' + pin;
+      const cur = CL.get(ck);
+      if(cur){ cur[1] = Math.max(cur[1], bk); }
+      else CL.set(ck, [basis + '\u0001' + fil + '\u0001' + G.p + '\u0001' + cell, bk, age]);
     }
     const ageC = dt ? pfAgeAt(b, dt) : age;   // shartnoma tuzilgan kundagi yoshi
     if(b && ageC >= 0 && ageC < 18){ out.minorsN++; if(out.minors.length < 500) out.minors.push([code, client, no, dt, b, age, G.n, G.r, ageC]); }
   }
-  for(const [k, m] of CL){
+  for(const [k, bk, age] of CL.values()){
     const [basis, fil, p, cell] = k.split('\u0001');
     const A = out[basis][fil][p][cell];
-    m.forEach(([bk, age])=>{ A[PA.cl]++; if(bk === 0) A[PA.good]++; if(bk >= 2) A[PA.cl30]++; if(age >= 0 && age <= 110){ A[PA.ageSum] += age; A[PA.ageN]++; } });
+    A[PA.cl]++; if(bk === 0) A[PA.good]++; if(bk >= 2) A[PA.cl30]++; if(age >= 0 && age <= 110){ A[PA.ageSum] += age; A[PA.ageN]++; }
   }
   for(const basis of ['reg', 'loan']) for(const F of Object.values(out[basis])) for(const P of Object.values(F)) for(const A of Object.values(P))
     for(const i of [PA.sum, PA.od, PA.over, PA.od30, PA.od90]) A[i] = Math.round(A[i]);
@@ -14919,6 +14940,367 @@ function bindSectionEvents(key){
   }
   renderHistory(key);
 }
+
+/* ======================================================================================
+   v40: 1) Ariza kartasi: hujjatlarni bitta tugma bilan «hammasi to‘g‘ri» deb belgilash;
+           qabul qilingandan keyin keraksiz tugmalar (qaytarish, rad etish, hujjat bahosi) yashiriladi;
+           «Imzolandi» bosqichida — login/parol va tayyor SMS matni kartaning tepasida
+        2) Shartnoma raqami: bazada birorta BN-raqam bo'lmasa — BN-1/YY
+        3) Kabinet sarlavhasi rolga qarab (hodim / filial rahbari)
+   ====================================================================================== */
+Object.assign(I18N, {
+  "Filial profilingizdan olinadi — arizada o‘zgartirib bo‘lmaydi.": ["Филиал берётся из вашего профиля — в заявке его изменить нельзя.", "The branch comes from your profile and can't be changed in the application."],
+  "Arizangiz adminga yetib bordi va ko‘rib chiqilmoqda. Natija shu yerda ko‘rinadi.": ["Ваша заявка поступила администратору и рассматривается. Результат появится здесь.", "Your application reached the admin and is under review. The result will appear here."],
+  "Filial hodimlari yuborgan hamkor arizalari: tekshirish, tasdiqlash, qaytarish yoki rad etish": ["Заявки партнёров от сотрудников филиалов: проверка, утверждение, возврат или отказ", "Partner applications from branch staff: review, approve, return or reject"],
+  "Sayt foydalanuvchilari: hodimlar, filial rahbarlari, buxgalter va adminlar — rol, holat va yozishmalar": ["Пользователи сайта: сотрудники, руководители филиалов, бухгалтер и админы — роль, статус и переписка", "Site users: staff, branch managers, accountant and admins — role, status and messages"],
+  "Hodim kiritgan ma’lumotlardagi xatolarni shu yerda tuzating. O‘zgarishlar ariza tarixida ko‘rinadi.": ["Исправьте здесь ошибки в данных, введённых сотрудником. Изменения видны в истории заявки.", "Fix errors in the data entered by the employee here. Changes appear in the application history."],
+  "Har bir hujjat tagidagi «✓ To‘g‘ri» yoki «✕ Noto‘g‘ri» tugmasini bosing. Noto‘g‘ri belgilanganlar qaytarishda hodimga avtomatik yoziladi.": ["Нажмите «✓ Верно» или «✕ Неверно» под каждым документом. Отмеченные как неверные автоматически попадут сотруднику при возврате.", "Click «✓ Correct» or «✕ Wrong» under each document. Ones marked wrong are sent to the employee automatically on return."],
+  "Hodim arizani tuzatishi": ["Исправление заявки сотрудником", "Employee fixes the application"], "Hodim va admin": ["Сотрудник и админ", "Employee and admin"],
+  "Hodim tuzatishi": ["Исправление сотрудником", "Employee fix"], "hodim": ["сотрудник", "employee"],
+  "✓ Hammasi to‘g‘ri": ["✓ Всё верно", "✓ All correct"],
+  "Ko‘rsatilgan barcha hujjatlarni «to‘g‘ri» deb belgilash": ["Отметить все документы как верные", "Mark all documents as correct"],
+  "Keyingi qadam: hamkorga login va parolni yuboring": ["Следующий шаг: отправьте партнёру логин и пароль", "Next step: send the partner the login and password"],
+  "Shartnoma imzolandi. Hamkorning BirZum Nasiya tizimiga kirish ma’lumotlarini shartnomadagi telefon raqamiga SMS qilib yuboring, so‘ng «SMS yuborildi» ni bosing.": ["Договор подписан. Отправьте партнёру SMS с данными для входа в BirZum Nasiya на телефон из договора и нажмите «SMS отправлено».", "The contract is signed. Text the partner their BirZum Nasiya login details to the phone in the contract, then click «SMS sent»."],
+  "📋 SMS matnini nusxalash": ["📋 Скопировать текст SMS", "📋 Copy SMS text"], "✅ SMS yuborildi": ["✅ SMS отправлено", "✅ SMS sent"],
+  "SMS matni nusxalandi.": ["Текст SMS скопирован.", "SMS text copied."],
+  "Login va parol hamkor kartasida topilmadi — «Hamkorni ochish» orqali kiriting.": ["Логин и пароль не найдены в карточке партнёра — введите их через «Открыть партнёра».", "Login and password not found in the partner card — enter them via «Open partner»."],
+  "Keyingi bosqich": ["Следующий этап", "Next stage"],
+  "Filial rahbari kabineti": ["Кабинет руководителя филиала", "Branch manager portal"],
+  "Hamkor Didox’da imzolashini kutyapmiz — imzolansa, buxgalter «Shartnoma tasdiqlandi» ni belgilaydi.": ["Ждём подписи партнёра в Didox — после подписи бухгалтер отметит «Договор подтверждён».", "Waiting for the partner to sign in Didox — once signed, the accountant marks «Contract confirmed»."],
+  "Shartnoma buxgalterda — Didox orqali hamkorga yuborilishi kutilmoqda.": ["Договор у бухгалтера — ожидается отправка партнёру через Didox.", "The contract is with the accountant — waiting to be sent to the partner via Didox."],
+  "Oxirgi kun": ["Последний день", "Last day"], "ta do‘kon": ["магазинов", "shops"], "oxirgi": ["за последние", "in the last"], "kunda shartnoma tuzgan": ["дн. заключили договор", "days made a contract"],
+  "hech shartnoma tuzmagan": ["ни одного договора", "no contracts at all"], "ro‘yxatdagi": ["из", "out of"], "ta hamkordan": ["партнёров в списке", "listed partners"],
+  "Do‘konlar holati": ["Статус магазинов", "Shop status"], "holatiga": ["на дату", "as of"],
+  "shundan ro‘yxatda yo‘q": ["из них нет в списке", "of which not in the list"],
+  "Hamkorlar ro‘yxatida yo‘q, lekin shartnoma tuzgan": ["Нет в списке партнёров, но заключал договоры", "Not in the partner list but made contracts"],
+  "TOP-10 do‘konlar": ["ТОП-10 магазинов", "TOP-10 shops"], "Eng ko‘p summa chiqarganlar, so‘m": ["Больше всего по сумме, сум", "Highest amount, UZS"], "Eng ko‘p shartnoma tuzganlar": ["Больше всего договоров", "Most contracts"], "tanlangan davr": ["выбранный период", "selected period"],
+  "Davrda shartnoma tuzgan": ["Заключили договор за период", "Made a contract in period"], "Ulushi": ["Доля", "Share"],
+  "Bank tasnifi va asosiy ko‘rsatkichlar · kechikish bo‘yicha qarz summalari — chapdagi jadvalda": ["Банковская классификация и основные показатели · суммы долга по просрочке — в таблице слева", "Bank classification and key metrics · debt amounts by delay are in the table on the left"]
+});
+
+/* ---------- 2. Shartnoma raqami: bazada hali raqam bo'lmasa ---------- */
+nextBoshRaqam = (function(orig){ return function(dateIso){ return orig.apply(this, arguments) || `BN-1/${bnYY(dateIso)}`; }; })(nextBoshRaqam);
+
+/* ---------- 1. Ariza kartasi ---------- */
+function v40SmsText(h){
+  return `Hurmatli hamkor! «BirZum Nasiya» tizimiga kirish uchun:\nLogin: ${h.login}\nParol: ${h.parol}\nManzil: https://merchant.birzumnasiya.uz\nParolni hech kimga bermang.`;
+}
+function v40ArDetail(){
+  const a = AR_CACHE.find(x=> x.id === arSelId); if(!a) return;
+  const host = document.getElementById('arDetail'); if(!host) return;
+  const pending = a.status === 'yangi' || a.status === 'qayta';
+  const afterOk = AR_OK_STATES.includes(a.status);
+  // a) hujjatlar: bitta tugma bilan «hammasi to'g'ri»
+  const sum = document.getElementById('arRevSum');
+  if(sum && pending && !(typeof v28RO === 'function' && v28RO()) && !document.getElementById('v40AllOk')){
+    const shown = AR_DOCS.filter(d=> (a.files||[]).some(f=> f.docType === d.k));
+    const r = a.docReview || {};
+    if(shown.some(d=> (r[d.k]||{}).st !== 'ok')){
+      sum.insertAdjacentHTML('beforeend', ` <button type="button" class="hk-tool v40-allok" id="v40AllOk" title="${esc(t('Ko‘rsatilgan barcha hujjatlarni «to‘g‘ri» deb belgilash'))}">${esc(t('✓ Hammasi to‘g‘ri'))}</button>`);
+      document.getElementById('v40AllOk').onclick = async ()=>{
+        const cur = Object.assign({}, a.docReview||{}); const at = new Date().toISOString(); const ch = [];
+        shown.forEach(d=>{ if((cur[d.k]||{}).st !== 'ok'){ cur[d.k] = {st:'ok', izoh:'', at}; ch.push(docShort(d.k)); } });
+        a.docReview = cur;
+        try{ const doc = Object.assign({}, a); delete doc.id; await ST.set(AR_COL, a.id, doc); }catch(e){ console.error(e); }
+        if(ch.length) logAct('ariza.hujjat', {type:'ariza', id:a.id, name:(a.data||{}).tashkilot_nomi, stir:(a.data||{}).stir}, ch.join(', ') + ': to‘g‘ri');
+        renderArDetail();
+      };
+    }
+  }
+  if(!afterOk) return;
+  // b) qabul qilingandan keyin: hujjat bahosi va «qaytarish / rad etish» tugmalari kerak emas
+  host.querySelectorAll('.ar-rev').forEach(el=> el.style.display = 'none');
+  const izoh = document.getElementById('arIzoh');
+  const sec = izoh && izoh.closest('.hk-section');
+  if(sec){
+    const h = sec.querySelector('h3'); if(h) h.textContent = t('Keyingi bosqich');
+    const sub = izoh.previousElementSibling; if(sub && sub.matches('p.sub')) sub.style.display = 'none';
+    izoh.style.display = 'none';
+    const first = sec.querySelector('.ar-decide'); if(first && first.querySelector('#arReturn')) first.style.display = 'none';
+  }
+  const rv = document.getElementById('arRevSum'); if(rv) rv.style.display = 'none';
+  // c) holatga qarab — tepada «keyingi qadam»
+  const top = host.querySelector('.ar-applicant');
+  if(!top || document.getElementById('v40Next')) return;
+  if(a.status === 'imzo'){
+    const rec = a.hamkorId ? (DB.hamkor||[]).find(r=> r.id === a.hamkorId) : null;
+    const h = rec ? rec.data || {} : {};
+    const has = !!(h.login && h.parol);
+    top.insertAdjacentHTML('afterend', `<div class="v40-next" id="v40Next"><b>🔑 ${esc(t('Keyingi qadam: hamkorga login va parolni yuboring'))}</b>
+      <p>${esc(t('Shartnoma imzolandi. Hamkorning BirZum Nasiya tizimiga kirish ma’lumotlarini shartnomadagi telefon raqamiga SMS qilib yuboring, so‘ng «SMS yuborildi» ni bosing.'))}</p>
+      ${has ? `<div class="v40-cred" data-noi18n><span>📞 ${esc((a.data||{}).telefon_raqami || h.telefon_raqami || '—')}</span><span>Login: <b>${esc(h.login)}</b></span><span>Parol: <b>${esc(h.parol)}</b></span></div>` : `<p class="hk-sub">${esc(t('Login va parol hamkor kartasida topilmadi — «Hamkorni ochish» orqali kiriting.'))}</p>`}
+      <div class="ar-decide">${has ? `<button type="button" class="secondary" id="v40Sms">${esc(t('📋 SMS matnini nusxalash'))}</button>` : ''}<button type="button" class="primary" id="v40SmsDone">${esc(t('✅ SMS yuborildi'))}</button></div>
+      <div class="status" id="v40NextSt"></div></div>`);
+    const c = document.getElementById('v40Sms');
+    if(c) c.onclick = async ()=>{ const st = document.getElementById('v40NextSt'); try{ await navigator.clipboard.writeText(v40SmsText(h)); st.className = 'status ok'; st.textContent = t('SMS matni nusxalandi.'); }catch(e){ st.className = 'status err'; st.textContent = v40SmsText(h); } };
+    document.getElementById('v40SmsDone').onclick = ()=> arDecide(a, 'login');
+  }else if(a.status === 'didox' || (a.status === 'qabul' && flowBuxFor(a))){
+    const msg = a.status === 'didox' ? 'Hamkor Didox’da imzolashini kutyapmiz — imzolansa, buxgalter «Shartnoma tasdiqlandi» ni belgilaydi.' : 'Shartnoma buxgalterda — Didox orqali hamkorga yuborilishi kutilmoqda.';
+    top.insertAdjacentHTML('afterend', `<div class="v40-next soft" id="v40Next">⏳ ${esc(t(msg))}</div>`);
+  }
+}
+renderArDetail = (function(orig){ return function(){
+  const r = orig.apply(this, arguments);
+  try{ v40ArDetail(); }catch(e){ console.warn(e); }
+  return r;
+}; })(renderArDetail);
+
+/* ---------- 3. Kabinet sarlavhasi ---------- */
+showUserApp = (function(orig){ return function(){
+  const r = orig.apply(this, arguments);
+  try{ const u = getUserSession() || {}; const el = document.querySelector('#userApp .ua-title');
+    if(el && (u.role === 'rahbar' || u.role === 'user')) el.textContent = t(u.role === 'rahbar' ? 'Filial rahbari kabineti' : 'Hodim kabineti'); }catch(e){}
+  return r;
+}; })(showUserApp);
+(function(){ const css = document.createElement('style'); css.textContent = `
+  .v40-next{margin-top:12px;padding:12px 14px;border-radius:10px;border:1.5px solid var(--accent,#7cb518);background:color-mix(in srgb, var(--accent,#7cb518) 8%, transparent);font-size:13px;line-height:1.45;}
+  .v40-next p{margin:6px 0 8px;color:var(--muted);font-size:12.5px;}
+  .v40-next.soft{border:1px dashed var(--line);background:transparent;color:var(--muted);}
+  .v40-cred{display:flex;flex-wrap:wrap;gap:6px 16px;margin:4px 0 10px;font-size:13px;}
+  .v40-cred b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;}
+  .v40-allok{margin-left:8px;padding:3px 10px !important;font-size:12px !important;}
+  .mon-quick .hk-tool.on{background:var(--accent-soft);border-color:var(--accent);color:var(--ink);font-weight:700;}
+  .mon-sum-note{margin:-4px 2px 10px;}
+  .pf-leg-r small .pf-sp{color:var(--muted);}
+  .pf-mini-kpi{grid-template-columns:repeat(auto-fit,minmax(110px,1fr)) !important;}
+`; document.head.appendChild(css); })();
+
+/* ======================================================================================
+   v41: 1) «Faqat qabul qilish» olib tashlandi — ariza faqat «Tasdiqlash va buxgalterga yuborish» orqali
+        2) Hamkor kartasida «Shartnomani yangilash» (shartnomasi yo'q hamkorda — «Shartnoma tuzish»)
+        3) Buxgalter holatlari adminga chat xabari emas — bildirishnoma (saytda toast + Telegram)
+        4) «Topshiriqlar» bo'limi olib tashlandi — rahbar ↔ hodim yozishmasi qoladi
+   ====================================================================================== */
+Object.assign(I18N, {
+  "🔄 Shartnomani yangilash": ["🔄 Обновить договор", "🔄 Renew contract"], "📝 Shartnoma tuzish": ["📝 Составить договор", "📝 Make a contract"],
+  "Shartnomani yangilash": ["Обновление договора", "Contract renewal"], "Bosh shartnoma tuzish": ["Составление основного договора", "New master contract"],
+  "Hamkor ma’lumotlari tayyor. Kerak bo‘lsa rekvizitlarni tuzating, raqam va sanani tekshiring, shartnoma turini tanlang. Yangi Bosh shartnoma PDF ko‘rinishida buxgalterga yuboriladi; eski shartnoma tarixda qoladi.": ["Данные партнёра уже заполнены. При необходимости исправьте реквизиты, проверьте номер и дату, выберите тип договора. Новый основной договор уйдёт бухгалтеру в PDF; старый договор останется в истории.", "The partner's data is prefilled. Fix the details if needed, check the number and date, choose the contract type. The new master contract goes to the accountant as a PDF; the old one stays in the history."],
+  "Amaldagi shartnoma": ["Действующий договор", "Current contract"], "Bu hamkor bilan Bosh shartnoma hali tuzilmagan.": ["С этим партнёром основной договор ещё не заключён.", "No master contract with this partner yet."],
+  "Hamkor ma’lumotlari (rekvizitlar)": ["Данные партнёра (реквизиты)", "Partner details"], "Yangi shartnoma": ["Новый договор", "New contract"],
+  "✓ Yangilash va buxgalterga yuborish": ["✓ Обновить и отправить бухгалтеру", "✓ Renew and send to the accountant"], "✓ Tuzish va buxgalterga yuborish": ["✓ Составить и отправить бухгалтеру", "✓ Create and send to the accountant"],
+  "Rahbar bilan yozishma": ["Переписка с руководителем", "Chat with manager"], "💬 Filial rahbari bilan yozishma": ["💬 Переписка с руководителем филиала", "💬 Chat with the branch manager"],
+  "Akkaunti bor hodimni bossangiz — u bilan yozishish oynasi shu yerda ochiladi.": ["Нажмите на сотрудника с аккаунтом — здесь откроется переписка с ним.", "Click an employee with an account to open a chat with them here."],
+  "Bosh shartnoma bo‘limida ko‘ring": ["Смотрите в разделе «Основной договор»", "See the Master contract section"],
+  "Qayta tuzilgan": ["Перезаключён", "Renewed"], "eski": ["старый", "old"]
+});
+
+/* ---------- 3. Buxgalter o'zgartirgan holatlar — admin uchun bildirishnoma ---------- */
+function v41OpenBux(x){
+  if(x.arizaId){ arSelId = x.arizaId; arFilter = 'hammasi'; activeTab = 'arizalar'; }
+  else if(x.hamkorId && (DB.hamkor||[]).some(r=> r.id === x.hamkorId)){ hamkorEditingId = x.hamkorId; activeTab = 'hamkor'; }
+  else activeTab = 'bosh';
+  UI.lastTab = activeTab; saveUiPrefs(); renderApp(); window.scrollTo(0, 0);
+}
+function v41BuxNotify(list){
+  if(!Array.isArray(list)) return;
+  const KEY = 'v41_bxseen';
+  let seen = null; try{ seen = JSON.parse(localStorage.getItem(KEY) || 'null'); }catch(e){}
+  const cur = {};
+  list.forEach(x=>{ cur[x.id] = x.status + '@' + ((((x.history || []).slice(-1)[0]) || {}).at || x.updatedAt || ''); });
+  if(seen && typeof seen === 'object'){
+    const fresh = list.filter(x=> seen[x.id] && seen[x.id] !== cur[x.id] && ['didox', 'tasdiq', 'bekor'].includes(x.status))
+      .sort((a, b)=> String((((a.history||[]).slice(-1)[0])||{}).at || '').localeCompare(String((((b.history||[]).slice(-1)[0])||{}).at || '')));
+    fresh.slice(-5).forEach(x=>{
+      const last = (x.history || []).slice(-1)[0] || {};
+      showToast({icon: {didox:'📨', tasdiq:'✅', bekor:'✕'}[x.status], title: `«${x.tashkilot_nomi || ''}» — ${(BUX_STATUS[x.status] || {}).l || x.status}`,
+        time: last.at ? msgTime(last.at) : '', body: `№ ${x.raqam || '—'}${last.by ? ' · ' + last.by : ''}${last.izoh ? ' · ' + last.izoh : ''}`, ttl: 20000, onClick: ()=> v41OpenBux(x)});
+    });
+    if(fresh.length > 5) showToast({icon:'📄', title:`Yana ${fresh.length - 5} ta shartnoma holati o‘zgardi`, body:'Bosh shartnoma bo‘limida ko‘ring', ttl: 20000, onClick: ()=>{ activeTab = 'bosh'; renderApp(); }});
+  }
+  try{ localStorage.setItem(KEY, JSON.stringify(cur)); }catch(e){}
+}
+
+/* ---------- 2. Shartnomani yangilash (hamkor kartasidan) ---------- */
+const V41_RENEW_F = [
+  ['tashkilot_nomi', 'Tashkilot nomi (SXKK)', 1, ''],
+  ['rahbar_fish', 'Rahbar F.I.Sh. (to‘liq)', 1, 'Familiya Ism Otasining ismi'],
+  ['rahbar', 'Rahbar (qisqa F.I.Sh.)', 0, 'masalan: S.A.Raximov'],
+  ['manzil', 'Manzil', 1, ''],
+  ['hisob_raqami', 'Hisob raqami', 1, '20 xonali raqam'],
+  ['mfo', 'MFO', 1, '5 xonali'],
+  ['bank_nomi', 'Bank nomi', 1, ''],
+  ['telefon_raqami', 'Telefon raqami', 1, '+998 90 123 45 67'],
+  ['telegram_user', 'Telegram user', 0, '@username'],
+];
+function v41RenewOpen(rec){
+  if(!rec || (typeof v28RO === 'function' && v28RO())) return;
+  const h = rec.data || {};
+  const old = v34BoshFor(h.stir);
+  const od = old ? old.data || {} : {};
+  const val = k=> String(h[k] || od[k] || '').trim();
+  const today = todayISO();
+  let tt = old && od.tarif_turi ? tarifType(od.tarif_turi) : '';
+  const ov = document.createElement('div'); ov.className = 'modal-back'; ov.id = 'v41Renew';
+  const field = ([k, l, req, ph])=> `<div class="${k === 'tashkilot_nomi' || k === 'manzil' ? 'apv-wide' : ''}"><label>${esc(t(l))}${req ? ' <span style="color:var(--danger)">*</span>' : ''}</label><input type="text" data-rk="${k}" value="${esc(k === 'rahbar' ? (val('rahbar') || shortFio(val('rahbar_fish'))) : val(k))}" placeholder="${esc(t(ph))}" autocomplete="off"></div>`;
+  const opt = (v, ttl, sub)=> `<button type="button" class="tt-opt" data-rtt="${v}"><b>${esc(t(ttl))}</b><span>${esc(t(sub))}</span></button>`;
+  ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true" style="max-width:760px;">
+    <div class="modal-head"><h3>${esc(t(old ? 'Shartnomani yangilash' : 'Bosh shartnoma tuzish'))}</h3><button type="button" class="modal-x" id="rnX" title="Yopish">✕</button></div>
+    <div class="modal-body"><form id="rnF" onsubmit="return false">
+      <p class="sub" style="margin-top:0;">${esc(t('Hamkor ma’lumotlari tayyor. Kerak bo‘lsa rekvizitlarni tuzating, raqam va sanani tekshiring, shartnoma turini tanlang. Yangi Bosh shartnoma PDF ko‘rinishida buxgalterga yuboriladi; eski shartnoma tarixda qoladi.'))}</p>
+      <div class="ar-note" data-noi18n>${old ? `📄 ${esc(t('Amaldagi shartnoma'))}: <b>№ ${esc(od.shartnoma_raqami || '—')}</b> · ${esc(od.shartnoma_sanasi ? fmtPlainDate(od.shartnoma_sanasi) : '—')} · ${esc(t(tarifType(od.tarif_turi) === 'yuqori' ? 'Yuqori ustamali' : 'Oddiy'))}` : `ℹ️ ${esc(t('Bu hamkor bilan Bosh shartnoma hali tuzilmagan.'))}`}</div>
+      <div class="apv-sec">${esc(t('Hamkor ma’lumotlari (rekvizitlar)'))} <span class="hk-sub" data-noi18n>· STIR ${esc(h.stir || '—')}</span> <span class="hk-sub" id="rnChg"></span></div>
+      <div class="hk-form apv-grid">${V41_RENEW_F.map(field).join('')}
+        <div><label>Filial <span style="color:var(--danger)">*</span></label><select data-rk="filial">${filialOptionsMarkup(normFilial(h.filial) || h.filial || od.filial || '')}</select></div></div>
+      <div class="apv-sec">${esc(t('Yangi shartnoma'))}</div>
+      <div class="v34-tt" id="rnTT"><label>Shartnoma turi <span style="color:var(--danger)">*</span></label>
+        <div class="tt-seg">${opt('oddiy', 'Oddiy shartnoma', 'Standart foizlar')}${opt('yuqori', 'Yuqori ustamali shartnoma', 'Oshirilgan foizlar')}</div><div class="tt-rates" id="rnTTr"></div></div>
+      <div class="hk-form apv-grid">
+        <div><label>Shartnoma raqami <span style="color:var(--danger)">*</span></label><input type="text" id="rnNo" value="${esc(nextBoshRaqam(today))}"></div>
+        <div><label>Shartnoma sanasi <span style="color:var(--danger)">*</span></label><input type="date" id="rnDate" value="${esc(today)}"></div>
+      </div>
+      <div class="status" id="rnSt"></div>
+    </form></div>
+    <div class="modal-foot apv-foot"><button type="button" class="primary" id="rnGo">${esc(t(old ? '✓ Yangilash va buxgalterga yuborish' : '✓ Tuzish va buxgalterga yuborish'))}</button><button type="button" class="secondary" id="rnCancel">Bekor</button></div></div>`;
+  document.body.appendChild(ov);
+  const close = ()=> ov.remove();
+  ov.addEventListener('mousedown', e=>{ if(e.target === ov) close(); });
+  document.getElementById('rnX').onclick = close; document.getElementById('rnCancel').onclick = close;
+  const say = (c, m)=>{ const s = document.getElementById('rnSt'); if(s){ s.className = 'status ' + c; s.innerHTML = m; } };
+  const read = ()=>{ const o = {}; ov.querySelectorAll('[data-rk]').forEach(el=> o[el.dataset.rk] = String(el.value || '').trim()); return o; };
+  // o'zgargan maydonlar belgilanadi
+  const base = read();
+  const mark = ()=>{ const nd = read(); let n = 0; ov.querySelectorAll('[data-rk]').forEach(el=>{ const ch = nd[el.dataset.rk] !== base[el.dataset.rk]; el.classList.toggle('apv-chg', ch); if(ch) n++; });
+    document.getElementById('rnChg').textContent = n ? `· ${n} ta maydon o‘zgartirildi` : ''; };
+  ov.querySelectorAll('[data-rk]').forEach(el=>{ el.addEventListener('input', mark); el.addEventListener('change', mark); });
+  const fi = ov.querySelector('[data-rk="rahbar_fish"]'), rh = ov.querySelector('[data-rk="rahbar"]');
+  let rhAuto = !rh.value || rh.value === shortFio(fi.value);
+  rh.addEventListener('input', ()=>{ rhAuto = false; }); fi.addEventListener('input', ()=>{ if(rhAuto){ rh.value = shortFio(fi.value); mark(); } });
+  const mfo = ov.querySelector('[data-rk="mfo"]'), bank = ov.querySelector('[data-rk="bank_nomi"]');
+  mfo.addEventListener('input', async ()=>{ const v = mfo.value.replace(/\D/g, '').slice(0, 5); if(v !== mfo.value) mfo.value = v;
+    try{ if(v.length === 5){ const m = await mfoMap(); if(m && m[v] && m[v] !== bank.value){ bank.value = m[v]; mark(); } } }catch(e){} });
+  const hr = ov.querySelector('[data-rk="hisob_raqami"]'); hr.addEventListener('input', ()=>{ const v = hr.value.replace(/\D/g, '').slice(0, 20); if(v !== hr.value) hr.value = v; });
+  // shartnoma turi
+  const box = document.getElementById('rnTT');
+  const sync = ()=>{ box.querySelectorAll('[data-rtt]').forEach(b=> b.classList.toggle('on', b.dataset.rtt === tt)); box.classList.toggle('need', !tt);
+    document.getElementById('rnTTr').innerHTML = tt ? `<span>3.1-band foizlari:</span> <span data-noi18n>${tarifRows(tt).map(([m, p])=> `${esc(m)} oy — <b>${esc(p)}%</b>`).join(' · ')}</span>${old && tt === tarifType(od.tarif_turi) ? ' <span class="hk-sub">(avvalgi shartnomadagi tur)</span>' : ''}`
+      : '<span style="color:var(--danger)">Shartnoma turini tanlang — oddiy yoki yuqori ustamali.</span>'; };
+  box.querySelectorAll('[data-rtt]').forEach(b=> b.onclick = ()=>{ tt = b.dataset.rtt; sync(); });
+  sync();
+  const no = document.getElementById('rnNo'), dt = document.getElementById('rnDate');
+  dt.addEventListener('change', ()=>{ const m = no.value.match(BN_RE); if(m && dt.value) no.value = `BN-${m[1]}/${bnYY(dt.value)}`; });
+  try{ i18nApply(ov); }catch(e){}
+  document.getElementById('rnGo').onclick = async ()=>{
+    const nd = read(); const err = [];
+    V41_RENEW_F.forEach(([k, l, req])=>{ if(req && !nd[k]) err.push(t(l)); });
+    if(!nd.filial) err.push('Filial');
+    if(nd.hisob_raqami && nd.hisob_raqami.replace(/\D/g, '').length !== 20) err.push('Hisob raqami — 20 ta raqam bo‘lishi kerak');
+    if(nd.mfo && !/^\d{5}$/.test(nd.mfo)) err.push('MFO — 5 ta raqam bo‘lishi kerak');
+    if(nd.telefon_raqami && nd.telefon_raqami.replace(/\D/g, '').length < 9) err.push('Telefon raqami to‘liq emas');
+    if(!tt) err.push('Shartnoma turi');
+    if(!no.value.trim()) err.push('Shartnoma raqami'); if(!dt.value) err.push('Shartnoma sanasi');
+    if(err.length){ say('err', '<b>Tuzating:</b><br>• ' + err.map(esc).join('<br>• ')); if(!tt){ box.scrollIntoView({behavior:'smooth', block:'center'}); box.classList.add('shake'); setTimeout(()=> box.classList.remove('shake'), 600); } return; }
+    const raqam = no.value.trim();
+    if((DB.bosh || []).some(r=> String((r.data || {}).shartnoma_raqami || '').trim().toLowerCase() === raqam.toLowerCase()) &&
+       !confirm(`${raqam} raqamli shartnoma bazada allaqachon bor. Shu raqam bilan davom etilsinmi?`)) return;
+    if(!confirm(`«${nd.tashkilot_nomi}» bilan № ${raqam} Bosh shartnoma tuzilib, PDF buxgalterga yuborilsinmi?`)) return;
+    ov.querySelectorAll('button').forEach(b=> b.disabled = true);
+    try{
+      const now = new Date().toISOString();
+      // a) hamkor kartasidagi rekvizitlar yangilanadi
+      say('', 'Hamkor ma’lumotlari saqlanmoqda…');
+      const keys = V41_RENEW_F.map(f=> f[0]).concat(['filial']);
+      const before = Object.assign({}, rec.data);
+      nd.filial = normFilial(nd.filial) || nd.filial;
+      keys.forEach(k=>{ rec.data[k] = nd[k]; });
+      rec.updatedAt = now; persist('hamkor');
+      const ch = logChangedFields(before, rec.data, keys, k=> fieldLabel('hamkor', k));
+      if(ch.length) logAct('hamkor.tahrir', {type:'hamkor', id:rec.id, name:rec.data.tashkilot_nomi, stir:rec.data.stir}, 'Shartnomani yangilashda:\n' + ch.join('\n'));
+      // b) yangi Bosh shartnoma yozuvi
+      say('', 'Shartnoma tuzilmoqda…');
+      const dd = {tarif_turi:tt, tarif_snap:JSON.stringify(tarifRows(tt)), shartnoma_raqami:raqam, shartnoma_sanasi:dt.value,
+        tashkilot_nomi:nd.tashkilot_nomi, stir:String(h.stir || od.stir || '').trim(), rahbar:nd.rahbar || shortFio(nd.rahbar_fish), manzil:nd.manzil, hisob_raqami:nd.hisob_raqami,
+        bank_nomi:nd.bank_nomi, mfo:nd.mfo, telefon_raqami:nd.telefon_raqami, telegram_user:nd.telegram_user, rahbar_fish:nd.rahbar_fish,
+        login:String(h.login || '').trim(), parol:String(h.parol || '').trim(), filial:nd.filial, pinfl:String(h.pinfl || od.pinfl || '').trim(), brend:String(h.brend || od.brend || '').trim()};
+      const miss = validate('bosh', dd); if(miss.length) throw new Error('To‘ldirilmagan: ' + miss.join(', '));
+      dd.no = nextSequenceNumber('bosh');
+      const brec = {id:uid(), kind:'main', data:dd, createdAt:now, hamkorId:rec.id, renewOf: old ? old.id : ''};
+      DB.bosh.push(brec); persist('bosh');
+      // c) PDF va buxgalterga yuborish (yangilashda eski ariza holatiga tegilmaydi)
+      say('', 'PDF tayyorlanmoqda…');
+      const bx = await sendBoshDataToBux(dd, {hamkorId:rec.id, renew: !!old, renewOf: old ? (od.shartnoma_raqami || '') : ''}, m=> say('', esc(m)));
+      BUX_CACHE = [bx].concat(BUX_CACHE || []);
+      logAct('bosh.yangilash', {type:'hamkor', id:rec.id, name:dd.tashkilot_nomi, stir:dd.stir}, old ? `Shartnoma yangilandi: № ${od.shartnoma_raqami || '—'} → № ${raqam}` : `Bosh shartnoma tuzildi: № ${raqam}`);
+      close();
+      try{ renderTabs(); if(activeTab === 'hamkor'){ renderHamkorList(); renderHamkorDetail(); } }catch(e){}
+      showToast({icon:'✅', title:`№ ${raqam} buxgalterga yuborildi`, body:dd.tashkilot_nomi});
+    }catch(e){
+      console.error(e); say('err', 'Xatolik: ' + esc(e.message || e));
+      ov.querySelectorAll('button').forEach(b=> b.disabled = false);
+    }
+  };
+}
+renderHamkorDetail = (function(orig){ return function(){
+  const r = orig.apply(this, arguments);
+  try{
+    if(!(typeof v28RO === 'function' && v28RO()) && !document.getElementById('v41RenewBtn')){
+      const rec = hamkorEditingId ? DB.hamkor.find(x=> x.id === hamkorEditingId) : null;
+      const row = document.querySelector('#v34Sum .v34-row .v34-v');
+      if(rec && row){
+        const has = !!v34BoshFor((rec.data || {}).stir);
+        row.insertAdjacentHTML('beforeend', ` <button type="button" class="hk-tool v41-renew" id="v41RenewBtn">${esc(t(has ? '🔄 Shartnomani yangilash' : '📝 Shartnoma tuzish'))}</button>`);
+        document.getElementById('v41RenewBtn').onclick = ()=> v41RenewOpen(DB.hamkor.find(x=> x.id === rec.id));
+      }
+    }
+  }catch(e){ console.warn(e); }
+  return r;
+}; })(renderHamkorDetail);
+// yangilangan (qayta tuzilgan) shartnomaning buxgalter holati eski arizaga yozilmaydi
+arSyncFromBux = (function(orig){ return function(x){ if(x && x.renew) return Promise.resolve(); return orig.apply(this, arguments); }; })(arSyncFromBux);
+
+/* ---------- 4. Topshiriqlar olib tashlandi: hodimda «Rahbar» — faqat yozishma ---------- */
+TAB_ICON.rahbar = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
+v26Tabs = function(){
+  const u = getUserSession() || {};
+  document.querySelectorAll('.ua-tab[data-utab=dokon]').forEach(b=> b.style.display = u.role === 'rahbar' ? '' : 'none');
+  document.querySelectorAll('.ua-tab[data-v26]').forEach(b=> b.remove());
+  const key = u.role === 'rahbar' ? 'staff' : u.role === 'user' ? 'rahbar' : '';
+  if(!key) return;
+  const label = key === 'staff' ? 'Hodimlar' : 'Rahbar';
+  document.querySelectorAll('.ua-tab[data-utab=hamkor]').forEach(hb=>{
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'ua-tab'; b.dataset.utab = key; b.dataset.v26 = '1';
+    b.innerHTML = `${TAB_ICON[key]}<span>${esc(t(label))}</span><span class="ua-badge" data-ubadge="${key}" style="display:none;"></span>`;
+    b.onclick = ()=> uGo(key); hb.after(b);
+  });
+};
+v26Poll = async function(){
+  const u = getUserSession(); if(!u || !v26IsStaff(u.role)) return;
+  try{ FM.to = await ST.where(FM_COL, 'to', u.id); }catch(e){}
+  if(u.role === 'rahbar'){ await staffLoad(); }
+  const unread = FM.to.filter(m=> !m.read);
+  const prev = v26Poll._seen || null; const seen = new Set(unread.map(m=> m.id));
+  if(prev) unread.filter(m=> !prev.has(m.id)).forEach(m=> showToast({icon:'💬', title:m.fromName || 'Xabar', body:String(m.text || '').slice(0, 120), onClick:()=> uGo(u.role === 'rahbar' ? 'staff' : 'rahbar')}));
+  v26Poll._seen = seen;
+  v26Badges();
+};
+v26Badges = function(){
+  const u = getUserSession() || {};
+  const n = FM.to.filter(m=> !m.read).length;
+  const pend = u.role === 'rahbar' ? STF.rows.filter(r=> r.account && r.account.status === 'pending').length : 0;
+  document.querySelectorAll('[data-ubadge=staff],[data-ubadge=rahbar]').forEach(el=>{ const v = n + pend; el.textContent = v; el.style.display = v ? '' : 'none'; });
+};
+renderMyRahbar = async function(host){
+  const u = getUserSession() || {};
+  if(!RB || Date.now() - RB.at > 300000){ try{ const l = await ST.where(AR_USERS, 'role', 'rahbar'); RB = {list:l.filter(x=> x.id !== u.id), at:Date.now()}; }catch(e){ RB = {list:[], at:Date.now()}; } }
+  if(uTab !== 'rahbar') return;
+  const rb = RB.list[0];
+  let thread = []; if(rb){ try{ thread = await fmThread(rb.id); }catch(e){} }
+  if(uTab !== 'rahbar') return;
+  host.innerHTML = `<div class="card v41-rb"><h2 style="margin-top:0;">${esc(t('💬 Filial rahbari bilan yozishma'))}</h2>
+    ${rb ? `<div class="hk-sub" style="margin-bottom:8px;" data-noi18n>${esc(rb.ism || '')} · ${esc(u.filial || '')}</div>${fmChatMarkup(thread)}` : `<p class="hk-sub">${esc(t('Filialingiz rahbari hali tizimda ro‘yxatdan o‘tmagan.'))}</p>`}</div>`;
+  if(rb) fmBind(host, rb.id, thread, ()=> renderMyRahbar(host));
+  i18nApply(host);
+};
+renderStaffDetail = (function(orig){ return async function(){
+  const r = await orig.apply(this, arguments);
+  try{ const f = document.getElementById('tkForm'); const c = f && f.closest('.card'); if(c) c.remove(); }catch(e){}
+  return r;
+}; })(renderStaffDetail);
+(function(){ const css = document.createElement('style'); css.textContent = `
+  .v41-renew{margin-left:6px;padding:3px 10px !important;font-size:12px !important;font-weight:600;}
+  .v41-rb{max-width:760px;}
+  .v41-rb .fm-list{max-height:min(60vh,560px);}
+  #v41Renew .ar-note{margin:0 0 4px;}
+`; document.head.appendChild(css); })();
 
 /* ============================= INIT ============================= */
 // Ilova login tasdiqlangandan keyin (yoki oldin autentifikatsiya

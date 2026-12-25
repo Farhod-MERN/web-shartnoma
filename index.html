@@ -1744,6 +1744,18 @@ input[type=text]:hover,input[type=date]:hover,input[type=number]:hover,input[typ
 input:focus,textarea:focus,select:focus{border-color:var(--accent);background:var(--g-strong);box-shadow:0 0 0 4px rgba(var(--accent-rgb),.16);}
 .modal textarea,.ua-main textarea,.hk-card textarea,#buxApp textarea{border-radius:var(--r-sm);background:var(--input-bg);}
 input[type=date]{min-width:0;}
+input[type=month],input[type=week],input[type=time],input[type=datetime-local]{
+  width:100%;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:var(--r-sm);font-size:13px;font-family:var(--sans);
+  background:var(--input-bg);color:var(--text);transition:border-color .15s,box-shadow .18s,background .15s;}
+input[type=month]:hover,input[type=week]:hover,input[type=time]:hover,input[type=datetime-local]:hover{border-color:rgba(var(--accent-rgb),.45);}
+.rp-period{gap:10px;}
+.rp-period label{margin:0;}
+.rp-period .dt-wrap{width:200px;}
+.rp-period .dt-wrap input{width:100%;height:38px;}
+.rp-period .hk-tool{height:38px;}
+input.dt-input::-webkit-calendar-picker-indicator{opacity:.55;cursor:pointer;}
+input.dt-input:hover::-webkit-calendar-picker-indicator{opacity:.9;}
+:root[data-theme="dark"] input.dt-input::-webkit-calendar-picker-indicator{opacity:.75;}
 .dt-wrap{min-width:0;max-width:100%;}
 .dt-wrap > input{width:100%;}
 .ua-dates .dt-wrap{flex:1 1 0;}
@@ -1914,12 +1926,49 @@ button.primary .mi{width:16px;height:16px;}
 #monHost .status.ok,#uaMonHost .status.ok{--v42-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8 12.5l2.7 2.7L16 9.8'/%3E%3C/svg%3E");}
 #monHost .status.err,#uaMonHost .status.err,#monNoteModal .status.err{--v42-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5l9.5 16.5h-19z'/%3E%3Cpath d='M12 10v4.5M12 17.5h.01'/%3E%3C/svg%3E");}
 .mon-mode b{display:flex;align-items:center;gap:8px;}
-.mon-sum-note{margin:4px 6px 2px !important;}
+.mon-sum-note{margin:-8px 6px -4px !important;}
+/* bloklar bir-biriga yopishmasin: monitoring va hisobotlarda bir xil oraliq */
+.rp-wrap{gap:18px;}
+#monHost{display:flex;flex-direction:column;gap:18px;min-width:0;}
+#monHost > .pf-tabs,#uaMonHost > .pf-tabs{margin:0;}
+.rp-kpis{gap:14px;}
+.rp-cols{gap:18px;}
+.pf-age-cols{gap:16px;}
+#rpBody{display:flex;flex-direction:column;gap:18px;min-width:0;}
 .mon-mode{border-radius:14px;transition:border-color .15s,box-shadow .18s,transform .18s var(--ease);}
 .mon-mode:hover{transform:translateY(-1px);}
 .rp-bar{border-radius:999px;}
 .rp-bar i{border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent-2));}
 .mon-tb i{border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--accent),var(--accent-2));}
+
+/* ---------- 10b. EMOJI O'RNIGA IKONKALAR (butun sayt) ---------- */
+.v42e{display:inline-flex;align-items:center;justify-content:center;width:1.15em;height:1.15em;flex:none;vertical-align:-.21em;line-height:1;}
+.v42e svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;overflow:visible;}
+.v42e-r{margin-right:.38em;}
+.v42e-l{margin-left:.32em;}
+.v42e-ok{color:#16a34a;} .v42e-warn{color:#d97706;} .v42e-bad{color:#dc2626;} .v42e-info{color:#2563eb;} .v42e-read{color:var(--accent);}
+:root[data-theme="dark"] .v42e-ok{color:#4ade80;} :root[data-theme="dark"] .v42e-warn{color:#fbbf24;}
+:root[data-theme="dark"] .v42e-bad{color:#f87171;} :root[data-theme="dark"] .v42e-info{color:#7aa7ff;}
+/* tugma, belgi va havolalar ichida ikonka shu elementning rangini oladi */
+button .v42e,.hk-tool .v42e,.ar-chip .v42e,.badge .v42e,.st-badge .v42e,.nav-cnt .v42e,.seg .v42e,.rv-btn .v42e,a .v42e,.link-btn .v42e,.toast-ic .v42e,.msg.me .v42e,.ar-rev-note .v42e{color:inherit;}
+.msg.me .meta .v42e-read{color:var(--accent);}
+.v42e-spin{width:.95em;height:.95em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;opacity:.75;animation:bootspin .8s linear infinite;}
+/* sarlavhalardagi ikonka — asosiy rangda */
+h1 > .v42e-n,h2 > .v42e-n,h3 > .v42e-n,h4 > .v42e-n{color:var(--accent-2);}
+:root[data-theme="dark"] h1 > .v42e-n,:root[data-theme="dark"] h2 > .v42e-n,:root[data-theme="dark"] h3 > .v42e-n,:root[data-theme="dark"] h4 > .v42e-n{color:var(--accent);}
+/* eslatma bloklarida ikonka rangli kapsulada */
+.ar-note > .v42e:first-child,.v40-next > .v42e:first-child{width:1.75em;height:1.75em;padding:.32em;border-radius:9px;vertical-align:-.52em;background:rgba(var(--accent-rgb),.12);}
+.ar-note > .v42e-warn:first-child{background:rgba(217,119,6,.14);}
+.ar-note > .v42e-bad:first-child{background:rgba(220,38,38,.12);}
+.ar-note > .v42e-info:first-child{background:rgba(37,99,235,.12);}
+.ar-note > .v42e-ok:first-child{background:rgba(22,163,74,.12);}
+/* emoji'li placeholder o'rniga — qidiruv ikonkasi */
+input[id^="histSearch_"]{padding-left:34px !important;background-repeat:no-repeat;background-position:11px center;background-size:15px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7385' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E");}
+/* «Kerakli hujjatlar» ochiladigan sarlavhasidagi strelka */
+.ua-req summary h2::after{content:"";display:block;width:16px;height:16px;top:3px;background:var(--muted);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;}
 
 /* ---------- 11. HARAKAT: scroll-animatsiya ---------- */
 @media (prefers-reduced-motion:no-preference){
@@ -1996,6 +2045,9 @@ table.history td .link-btn{display:inline-block;white-space:nowrap;margin:2px 12
   :root{--g-card:rgba(255,255,255,.92);--paper-2:rgba(255,255,255,.95);--sidebar-bg:rgba(255,255,255,.95);}
   :root[data-theme="dark"]{--g-card:rgba(18,27,44,.95);--paper-2:rgba(255,255,255,.08);--sidebar-bg:rgba(14,21,35,.97);}
 }
+html.v42-lite .card,html.v42-lite .hk-card,html.v42-lite .v42m,html.v42-lite .pf-tabs.seg,html.v42-lite .chat{-webkit-backdrop-filter:none;backdrop-filter:none;}
+html.v42-lite{--g-card:rgba(255,255,255,.86);}
+html.v42-lite[data-theme="dark"]{--g-card:rgba(17,26,43,.9);}
 @media (prefers-reduced-transparency:reduce){
   :root{--g-card:rgba(255,255,255,.95);--g-strong:#fff;--sidebar-bg:rgba(255,255,255,.97);}
   :root[data-theme="dark"]{--g-card:rgba(18,27,44,.97);--g-strong:#141e30;--sidebar-bg:rgba(14,21,35,.98);}
@@ -5063,10 +5115,10 @@ function renderHamkorDetail(){
   document.getElementById('hkEdit').onclick = ()=> openHamkorModal(rec.id);
   const pdfBtn = document.getElementById('hkPdf');
   pdfBtn.onclick = async ()=>{
-    const lbl = pdfBtn.textContent;
+    const lbl = pdfBtn.innerHTML;
     try{ pdfBtn.disabled = true; pdfBtn.textContent = '…'; await exportPdf(hamkorHTML(rec.data), fileNameFor('hamkor',rec.data), 'hamkor'); }
     catch(err){ alert('PDF yaratishda xatolik: '+(err && err.message ? err.message : err)); }
-    finally{ pdfBtn.disabled = false; pdfBtn.textContent = lbl; }
+    finally{ pdfBtn.disabled = false; pdfBtn.innerHTML = lbl; }
   };
   host.querySelectorAll('[data-open-linked]').forEach(b=> b.onclick = ()=> openLinkedContract(linked[Number(b.dataset.openLinked)]));
   bindHamkorFiles(rec);
@@ -6439,14 +6491,14 @@ function bindChat(onSend, ctx){
   // fayl / rasmni yuklab olish
   document.querySelectorAll('#chatBody [data-mdl]').forEach(b=> b.onclick = async ()=>{
     const m = byId.get(b.dataset.mdl); if(!m || !m.att) return;
-    const old = b.textContent; b.disabled = true; b.textContent = '…';
+    const old = b.innerHTML; b.disabled = true; b.textContent = '…';
     try{
       const blob = await arFileBlob(m.att);
       const u = URL.createObjectURL(blob); const a = document.createElement('a');
       a.href = u; a.download = m.att.name || 'fayl'; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(()=>URL.revokeObjectURL(u), 4000);
     }catch(e){ alert('Yuklab bo‘lmadi: '+(e.message||e)); }
-    finally{ b.disabled = false; b.textContent = old; }
+    finally{ b.disabled = false; b.innerHTML = old; }
   });
   // xabarni tahrirlash
   const editBar = document.getElementById('chatEditBar');
@@ -6497,7 +6549,7 @@ function bindChat(onSend, ctx){
     e.preventDefault();
     const txt = ta.value.trim();
     if(chatEdit){
-      if(!txt){ alert('Xabar matni bo‘sh bo‘lmasin. O‘chirish uchun 🗑 tugmasini bosing.'); return; }
+      if(!txt){ alert('Xabar matni bo‘sh bo‘lmasin. O‘chirish uchun savatcha belgisini bosing.'); return; }
       const m = chatEdit, btn = document.getElementById('chatSend'); btn.disabled = true;
       try{
         if(txt !== String(m.text||'').trim()){
@@ -15316,7 +15368,7 @@ function renderHistory(key){
       const rec = DB[key].find(r=>r.id===btn.dataset.id);
       if(!rec) return;
       if(btn.dataset.act==='dl'){
-        const originalLabel = btn.textContent;
+        const originalLabel = btn.innerHTML;
         try{
           btn.disabled = true; btn.textContent = 'Tayyorlanmoqda…';
           await showPreview(key, rec.data, rec.kind);
@@ -15330,10 +15382,10 @@ function renderHistory(key){
           alert('PDF yaratishda xatolik: '+(e && e.message ? e.message : e));
           console.error(e);
         }finally{
-          btn.disabled = false; btn.textContent = originalLabel;
+          btn.disabled = false; btn.innerHTML = originalLabel;
         }
       }else if(btn.dataset.act==='dlword'){
-        const originalLabel = btn.textContent;
+        const originalLabel = btn.innerHTML;
         try{
           btn.disabled = true; btn.textContent = 'Tayyorlanmoqda…';
           if(wlDoc(key, rec.kind)){
@@ -15346,7 +15398,7 @@ function renderHistory(key){
           alert('Word fayl yaratishda xatolik: '+(e && e.message ? e.message : e));
           console.error(e);
         }finally{
-          btn.disabled = false; btn.textContent = originalLabel;
+          btn.disabled = false; btn.innerHTML = originalLabel;
         }
       }else if(btn.dataset.act==='edit'){
         writeForm(key, rec.data);
@@ -15835,11 +15887,39 @@ const V42_IC = {
   trash:'<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/>',
   userplus:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M19 8v6M16 11h6"/>',
   bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+  tick:'<path d="M5 12.5l4.2 4.2L19 7"/>',
+  checks:'<path d="M2.5 12.5l4.2 4.2L15 8.5"/><path d="M10.6 15.8l.9.9L21 7.5"/>',
+  xc:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
+  send:'<path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/>',
+  filepen:'<path d="M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4"/><path d="M13 3v5h5"/><path d="M18.4 12.6a1.9 1.9 0 0 1 2.7 2.7L16 20.4l-3.4.9.9-3.4z"/>',
+  sheet:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 9v12"/>',
+  history:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>',
+  key:'<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L20 3M16 7l3 3M14 9l2 2"/>',
+  mappin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  zap:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  repeat:'<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
+  reply:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  phone:'<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18h2"/>',
+  call:'<path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+  cloud:'<path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.5A3.75 3.75 0 0 1 17.5 18z"/>',
+  monitor:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/>',
+  clip:'<path d="M20.5 11.5l-8.4 8.4a5 5 0 0 1-7.1-7.1l8.4-8.4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-2.8-2.8l7.8-7.8"/>',
+  image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
+  ban:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
+  dice:'<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/>',
+  lock:'<rect x="4.5" y="10.5" width="15" height="10.5" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/>',
+  play:'<path d="M8 5v14l11-7z"/>',
+  swap:'<path d="M16 3l4 4-4 4"/><path d="M20 7H4"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h16"/>',
   dot:'<circle cx="12" cy="12" r="3"/>'
 };
 function v42Ic(n, cls){ return `<svg class="mi${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true">${V42_IC[n] || V42_IC.dot}</svg>`; }
 
 /* ---------- 2. Asosiy rang — shisha fon va soyalar uchun RGB ---------- */
+// juda kuchsiz qurilmalarda (≤2 GB xotira yoki 2 yadro + ≤4 GB) kartochkalardagi blur o'chiriladi — sayt sekinlashmasin
+try{ const dm = navigator.deviceMemory || 8, hc = navigator.hardwareConcurrency || 8;
+  if(dm <= 2 || (hc <= 2 && dm <= 4)) document.documentElement.classList.add('v42-lite'); }catch(e){}
 applyUiPrefs = (function(orig){ return function(){
   const r = orig.apply(this, arguments);
   try{
@@ -15890,7 +15970,7 @@ function v42RvInit(){
         el.style.setProperty('--d', Math.min(i++ * 55, 330) + 'ms');
         requestAnimationFrame(()=> el.classList.add('v42-in'));
       });
-    }, {rootMargin:'0px 0px -4% 0px', threshold:0.04});
+    }, {rootMargin:'0px', threshold:0});
     const mo = new MutationObserver(ms=>{
       if(Date.now() > V42R.until) return;
       for(const m of ms) for(const n of m.addedNodes) if(n.nodeType === 1) v42RvScan(n);
@@ -15940,7 +16020,8 @@ window.addEventListener('resize', ()=>{ if(window.innerWidth > 900) document.doc
 
 /* ---------- 5. Bildirishnomalar: emoji o'rniga ikonka ---------- */
 const V42_TOAST = {'💬':['chat', ''], '✅':['check', 't-ok'], '👁':['eye', 't-info'], '💾':['save', 't-ok'], '📄':['doc', 't-info'], '📌':['pin', 't-warn'],
-  '📨':['mail', 't-info'], '🗑':['trash', 't-bad'], '🤝':['userplus', 't-ok'], '✕':['x', 't-bad'], '⚠':['alert', 't-warn'], '🔔':['bell', '']};
+  '📨':['mail', 't-info'], '🗑':['trash', 't-bad'], '🤝':['userplus', 't-ok'], '✕':['x', 't-bad'], '⚠':['alert', 't-warn'], '🔔':['bell', ''],
+  '🔑':['key', 't-ok'], '❌':['xc', 't-bad'], '📥':['upload', 't-info'], '⬇':['download', 't-info'], '🔄':['refresh', 't-info'], '⏳':['clock', '']};
 showToast = (function(orig){ return function(opts){
   opts = Object.assign({}, opts || {});
   const key = String(opts.icon || '💬').replace(/\uFE0F/g, '');
@@ -16239,7 +16320,119 @@ window.addEventListener('resize', (function(){ let w = window.innerWidth, tm = 0
   if(was !== now && typeof uTab !== 'undefined' && uTab === 'chat' && document.querySelector('#uaContent .v42m')){ if(now && !V42M.sel) V42M.view = 'list'; renderUserApp(); }
 }, 200); }; })());
 
-/* ---------- 7. Tarjimalar ---------- */
+/* ---------- 7. Emoji o'rniga zamonaviy ikonkalar — butun sayt bo'yicha ----------
+   Ekranga chiqadigan har qanday matndagi emoji (tugma, holat, eslatma, tizim xabari, bildirishnoma…)
+   bir xil uslubdagi chiziqli SVG ikonkaga aylantiriladi. Shartnoma hujjatlari (PDF/Word), foydalanuvchi
+   o'zi yozgan chat xabarlari va kiritish maydonlariga tegilmaydi. Tooltip, placeholder va oddiy
+   oynalar (alert/confirm) faqat matn ko'rsata oladi — u yerda emoji olib tashlanadi. */
+const V42E = {
+  '✅':['check', 'ok'], '✔':['tick', 'ok'], '☑':['check', 'ok'], '✓✓':['checks', 'read'], '✓':['tick', ''], '✕':['x', ''], '✖':['x', ''], '❌':['xc', 'bad'],
+  '⚠':['alert', 'warn'], '⏳':['spin', 'spin'], '⌛':['spin', 'spin'], '✏':['edit', ''], '✎':['edit', ''], '✍':['edit', ''],
+  '⬇':['download', ''], '📥':['upload', ''], '📤':['send', ''], '📝':['filepen', ''], '💬':['chat', ''], '📋':['list', ''],
+  '📨':['mail', ''], '📩':['mail', ''], '✉':['mail', ''], '📊':['sheet', ''], '📄':['doc', ''], '📃':['doc', ''], '📜':['history', ''], '🗑':['trash', ''],
+  '💾':['save', ''], '＋':['plus', ''], '➕':['plus', ''], '🔑':['key', ''], '🏢':['building', ''], '📍':['mappin', ''], 'ℹ':['info', 'info'],
+  '⚡':['zap', ''], '🔄':['refresh', ''], '↻':['refresh', ''], '🔁':['repeat', ''], '↩':['reply', ''], '🔍':['search', ''], '🔎':['search', ''],
+  '📲':['phone', ''], '📱':['phone', ''], '📞':['call', ''], '⏰':['clock', ''], '🕓':['clock', 'warn'], '☁':['cloud', ''], '🖥':['monitor', ''],
+  '💼':['briefcase', ''], '👥':['users', ''], '👤':['user', ''], '👨':['user', ''], '👩':['user', ''], '📌':['pin', ''], '📎':['clip', ''], '🖼':['image', ''],
+  '👍':['tick', 'ok'], '⛔':['ban', 'bad'], '🚫':['ban', 'bad'], '🎓':['cap', ''], '👴':['sun', ''], '🔔':['bell', ''], '🎲':['dice', ''], '📈':['chart', ''],
+  '📉':['trend', ''], '🔐':['lock', ''], '🔒':['lock', ''], '▶':['play', ''], '🤝':['userplus', ''], '👁':['eye', ''], '🎂':['calendar', ''], '📅':['calendar', ''],
+  '⇄':['swap', ''], '🗂':['list', ''], '📁':['doc', ''], '🕐':['clock', '']
+};
+const V42E_KEYS = Object.keys(V42E).sort((a, b)=> b.length - a.length).map(k=> k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+const V42E_RE = new RegExp('(' + V42E_KEYS.join('|') + ')\uFE0F?[ \u00A0]?', 'gu');
+const V42E_HAS = new RegExp('(?:' + V42E_KEYS.join('|') + ')', 'u');
+const V42E_SKIP = 'textarea,script,style,svg,.paper,.wl-host,.wl-doc,.wl-measure,.pdf-offscreen,[data-noemoji],.msg:not(.sys) .chat-text,.v42-fm .chat-text,.fm-b';
+// faqat matn ko'rsata oladigan joylar uchun (tooltip, placeholder, alert…)
+function v42EStrip(v){ if(v == null) return v; V42E_RE.lastIndex = 0; return String(v).replace(V42E_RE, '').replace(/\uFE0F/g, '').replace(/[ \u00A0]{2,}/g, ' ').trim(); }
+function v42EIcon(ch, before, after){
+  const m = V42E[ch]; const sp = document.createElement('span');
+  sp.className = 'v42e v42e-' + (m[1] || 'n') + (after ? ' v42e-r' : before ? ' v42e-l' : '');
+  sp.setAttribute('aria-hidden', 'true');
+  if(m[0] !== 'spin') sp.innerHTML = `<svg viewBox="0 0 24 24">${V42_IC[m[0]] || V42_IC.dot}</svg>`;
+  return sp;
+}
+function v42EText(n){
+  const s = n.nodeValue; if(!s || !V42E_HAS.test(s)) return;
+  const p = n.parentElement; if(!p || p.closest(V42E_SKIP)) return;
+  if(p.tagName === 'OPTION' || p.tagName === 'TITLE'){ n.nodeValue = v42EStrip(s); return; }
+  const frag = document.createDocumentFragment(); let i = 0, m; V42E_RE.lastIndex = 0;
+  while((m = V42E_RE.exec(s))){
+    if(m.index > i) frag.appendChild(document.createTextNode(s.slice(i, m.index)));
+    const after = /\S/.test(s.slice(m.index + m[0].length)), before = /\S/.test(s.slice(0, m.index));
+    frag.appendChild(v42EIcon(m[1], before, after)); i = m.index + m[0].length;
+  }
+  if(i < s.length) frag.appendChild(document.createTextNode(s.slice(i)));
+  if(n.parentNode) n.parentNode.replaceChild(frag, n);
+}
+const V42E_ATTRS = ['title', 'placeholder', 'aria-label', 'data-title', 'alt'];
+function v42EAttrs(el){
+  for(const a of V42E_ATTRS){ const v = el.getAttribute(a); if(v && V42E_HAS.test(v)) el.setAttribute(a, v42EStrip(v)); }
+}
+function v42EScan(root){
+  if(!root) return;
+  if(root.nodeType === 3){ v42EText(root); return; }
+  if(root.nodeType !== 1 || (root.closest && root.closest('.paper,.wl-host,.wl-doc,.wl-measure,.pdf-offscreen,script,style'))) return;
+  v42EAttrs(root);
+  const txt = root.textContent;
+  if(txt && V42E_HAS.test(txt)){
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = []; let n;
+    while((n = w.nextNode())) if(V42E_HAS.test(n.nodeValue)) list.push(n);
+    list.forEach(v42EText);
+  }
+  if(root.querySelectorAll) root.querySelectorAll('[title],[placeholder],[aria-label],[data-title],[alt]').forEach(v42EAttrs);
+}
+function v42EmojiInit(){
+  try{
+    v42EScan(document.body);
+    new MutationObserver(ms=>{
+      for(const m of ms){
+        if(m.type === 'characterData') v42EText(m.target);
+        else if(m.type === 'attributes') v42EAttrs(m.target);
+        else for(const n of m.addedNodes) v42EScan(n);
+      }
+    }).observe(document.body, {childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:V42E_ATTRS});
+  }catch(e){ console.warn(e); }
+}
+// oddiy brauzer oynalari (alert / confirm / prompt) faqat matn ko'rsatadi
+(function(){
+  const A = window.alert, C = window.confirm, P = window.prompt;
+  window.alert = m=> A(v42EStrip(m)); window.confirm = m=> C(v42EStrip(m)); window.prompt = (m, d)=> P(v42EStrip(m), d);
+})();
+
+/* ---------- 8. Oy tanlash maydoni (Hisobotlar) — sana maydonlari bilan bir xil ko'rinish ---------- */
+const V42_MONTHS = ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun', 'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr'];
+function v42MonthName(y, mi){
+  const lang = UI.lang || 'uz';
+  if(lang === 'ru' || lang === 'en'){ try{ const s = new Intl.DateTimeFormat(lang, {month:'long', year:'numeric'}).format(new Date(+y, mi, 1)); return s.charAt(0).toUpperCase() + s.slice(1).replace(/\s*г\.$/, ''); }catch(e){} }
+  const s = V42_MONTHS[mi] + ' ' + y; return lang === 'uz_cyrl' && typeof latToCyr === 'function' ? latToCyr(s) : s;
+}
+function v42MonthFace(inp){
+  const f = inp._v42Face; if(!f) return;
+  const m = /^(\d{4})-(\d{2})$/.exec(DT_PROTO.get.call(inp) || '');
+  f.textContent = m ? v42MonthName(m[1], Number(m[2]) - 1) : t('Oyni tanlang');
+  f.classList.toggle('empty', !m);
+}
+function v42MonthEnhance(inp){
+  if(!inp || inp._v42Face || inp.type !== 'month') return;
+  const wrap = document.createElement('span'); wrap.className = 'dt-wrap v42-mwrap';
+  inp.parentNode.insertBefore(wrap, inp); wrap.appendChild(inp);
+  const f = document.createElement('span'); f.className = 'dt-face'; f.setAttribute('data-noi18n', ''); f.setAttribute('aria-hidden', 'true');
+  wrap.appendChild(f); inp._v42Face = f; inp.classList.add('dt-input');
+  Object.defineProperty(inp, 'value', {configurable:true, get(){ return DT_PROTO.get.call(this); }, set(v){ DT_PROTO.set.call(this, v); v42MonthFace(this); }});
+  inp.addEventListener('input', ()=> v42MonthFace(inp)); inp.addEventListener('change', ()=> v42MonthFace(inp));
+  inp.addEventListener('click', ()=>{ try{ inp.showPicker && inp.showPicker(); }catch(e){} });
+  v42MonthFace(inp);
+}
+function v42MonthInit(){
+  try{
+    document.querySelectorAll('input[type=month]').forEach(v42MonthEnhance);
+    new MutationObserver(ms=>{ for(const m of ms) for(const n of m.addedNodes){ if(n.nodeType !== 1) continue;
+      if(n.tagName === 'INPUT') v42MonthEnhance(n); else if(n.querySelector && n.querySelector('input[type=month]')) n.querySelectorAll('input[type=month]').forEach(v42MonthEnhance); } })
+      .observe(document.body, {childList:true, subtree:true});
+  }catch(e){ console.warn(e); }
+}
+
+/* ---------- 9. Tarjimalar ---------- */
 (function(){
   const add = {
     'BirZum Nasiya admini':['Администратор BirZum Nasiya', 'BirZum Nasiya admin'],
@@ -16263,12 +16456,12 @@ window.addEventListener('resize', (function(){ let w = window.innerWidth, tm = 0
     'Erkak':['Мужчины', 'Men'], 'Ayol':['Женщины', 'Women'],
     'Shartnomalar monitoringi':['Мониторинг договоров', 'Contract monitoring'],
     'Portfel tahlili':['Анализ портфеля', 'Portfolio analysis'],
-    'Mijozlar yoshi va jinsi bo‘yicha':['Клиенты по возрасту и полу', 'Clients by age and gender']
+    'Mijozlar yoshi va jinsi bo‘yicha':['Клиенты по возрасту и полу', 'Clients by age and gender'],
+    'Oyni tanlang':['Выберите месяц', 'Choose a month']
   };
   Object.keys(add).forEach(k=>{ if(!I18N[k]) I18N[k] = add[k]; });
   // monitoringdan olib tashlangan emojilar: lug'atda emoji'siz kalitlar ham bo'lsin
-  const RE = /[\u{1F300}-\u{1FAFF}\u2600-\u27BF\u2B00-\u2BFF\u2300-\u23FF\u2139\u21BB\uFF0B]\uFE0F?\s*/gu, HAS = /[\u{1F300}-\u{1FAFF}\u2600-\u27BF\u2B00-\u2BFF\u2300-\u23FF\u2139\u21BB\uFF0B]/u;
-  const strip = v=> String(v).replace(RE, '').replace(/\s{2,}/g, ' ').trim();
+  const HAS = V42E_HAS, strip = v=> v42EStrip(v);
   Object.keys(I18N).forEach(k=>{
     if(!HAS.test(k)) return; const nk = strip(k); const row = I18N[k];
     if(!nk || I18N[nk] || !Array.isArray(row)) return;
@@ -16277,6 +16470,8 @@ window.addEventListener('resize', (function(){ let w = window.innerWidth, tm = 0
 })();
 
 v42RvInit();
+v42EmojiInit();
+v42MonthInit();
 
 /* ============================= INIT ============================= */
 // Ilova login tasdiqlangandan keyin (yoki oldin autentifikatsiya

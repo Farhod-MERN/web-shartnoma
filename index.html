@@ -2095,6 +2095,44 @@ input[id^="histSearch_"]{padding-left:34px !important;background-repeat:no-repea
 .v42-cmp td{vertical-align:top;}
 .v42-cmp .ok-line{padding:10px 12px;border-radius:12px;background:rgba(22,163,74,.1);color:#15803d;font-weight:600;}
 
+/* ---------- 10d. v43 ---------- */
+/* Ko'rinish kartasi: «faqat shu brauzerda» eslatmasi (barcha rollarda) */
+.v43-local{display:flex;align-items:center;gap:8px;margin:-2px 0 10px;padding:8px 12px;border-radius:12px;font-size:12.5px;color:var(--muted);background:var(--paper-2);border:1px solid var(--line-2);}
+.v43-local .mi{width:16px;height:16px;flex:none;color:var(--accent);margin:0 !important;}
+.ua-profile .v43-look .v42-gl,.bux-app .v43-look .v42-gl{border-bottom:0;}
+/* Bosh ofis (faqat ko'rish): yozishma o'rnidagi eslatma va yashiriladigan boshqaruvlar */
+.v43-ro-note{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:var(--paper-2);border:1px dashed var(--line);color:var(--muted);font-size:13px;}
+.v43-ro-note .mi{width:18px;height:18px;flex:none;margin:0 !important;color:var(--muted);}
+body.ro-mode .hk-toggle:has(#uActiveSw),body.ro-mode [data-uflt="unread"]{display:none !important;}
+body.ro-mode .card:has(#form_qoshimcha){display:none !important;}
+body.ro-mode .grid:has(> .card #form_qoshimcha){grid-template-columns:1fr !important;}
+body.ro-mode .grid:has(> .card #form_qoshimcha) .preview-shell{display:none !important;}
+body.ro-mode .grid:has(> .card #form_qoshimcha) .right-col{max-width:none;width:100%;}
+/* Harakatlar jurnali: qidiruv · foydalanuvchi · harakat · sana oralig'i · Excel — bitta tekis qatorda, bir xil balandlikda */
+.log-modal{max-width:1200px !important;}
+.log-flt{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 4px;}
+.log-flt > *{margin:0 !important;}
+.log-flt input[type=search],.log-flt select,.log-flt .ua-dates input,.log-flt > button{height:40px;box-sizing:border-box;}
+.log-flt input[type=search]{flex:1 1 150px;min-width:150px;padding:0 12px;}
+.log-flt select{flex:0 1 210px;min-width:0;padding:0 28px 0 12px;}
+.log-flt .ua-dates{display:flex;align-items:center;gap:8px;flex:0 0 auto;font-weight:400;color:var(--muted);}
+.log-flt .ua-dates .dt-wrap{flex:none;width:142px;}
+.log-flt .ua-dates input{width:142px;flex:none;padding:0 10px;}
+.log-flt .ua-dates .dt-wrap input{width:100%;}
+.log-flt > button{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 16px;}
+/* o'rta ekran: 1-qator qidiruv, 2-qator filtrlar + sana + Excel */
+@media (min-width:901px) and (max-width:1100px){
+  .log-flt input[type=search]{flex-basis:100%;}
+  .log-flt select{flex:1 1 160px;}
+}
+@media (max-width:900px){
+  .log-flt input[type=search]{flex-basis:100%;}
+  .log-flt select{flex:1 1 160px;}
+  .log-flt .ua-dates{flex:1 1 100%;}
+  .log-flt .ua-dates .dt-wrap,.log-flt .ua-dates > input{flex:1 1 0;width:auto;min-width:0;}
+  .log-flt > button{flex:1 1 100%;}
+}
+
 /* ---------- 11. HARAKAT: scroll-animatsiya ---------- */
 @media (prefers-reduced-motion:no-preference){
   .v42-rv{opacity:0;transform:translate3d(0,18px,0) scale(.985);}
@@ -6505,7 +6543,7 @@ async function msgSend(userId, from, text, extra){
     const body = String(text||'').trim() || (doc.att ? (/^image\//.test(doc.att.type) ? '🖼 Rasm' : '📎 Fayl: '+doc.att.name) : '');
     if(body && typeof notify==='function'){
       if(from==='admin') notify({userId}, (doc.system ? 'BirZum Nasiya:\n' : '💬 Admin:\n') + body);
-      else notify({role:'admin'}, `💬 ${doc.userIsm || 'Foydalanuvchi'}:\n` + body);
+      else notify({role:'admin', adminOnly:true}, `💬 ${doc.userIsm || 'Foydalanuvchi'}:\n` + body);
     }
   }catch(e){}
   return Object.assign({id}, doc);
@@ -16802,23 +16840,117 @@ appearanceCardMarkup = (function(orig){ return function(){
   const anchor = '<div class="actions" style="margin-top:10px;">';
   return html.indexOf(anchor) >= 0 ? html.replace(anchor, block + anchor) : html;
 }; })(appearanceCardMarkup);
-bindAppearanceEvents = (function(orig){ return function(){
-  const r = orig.apply(this, arguments);
-  const B = document.getElementById('v42GlB'), C = document.getElementById('v42GlC');
-  if(!B || !C) return r;
+function v42BindGlass(root){
+  root = root || document;
+  const B = root.querySelector('#v42GlB'), C = root.querySelector('#v42GlC');
+  if(!B || !C) return;
   const sync = ()=>{ const {b, c} = v42GlassVals(), p = v42GlassPreset(b, c);
     B.value = b; C.value = c; B.style.setProperty('--p', (b / 40 * 100) + '%'); C.style.setProperty('--p', c + '%');
-    document.getElementById('v42GlBv').textContent = b + ' px'; document.getElementById('v42GlCv').textContent = c + '%';
-    document.querySelectorAll('[data-glp]').forEach(x=> x.classList.toggle('on', x.dataset.glp === p)); };
+    root.querySelector('#v42GlBv').textContent = b + ' px'; root.querySelector('#v42GlCv').textContent = c + '%';
+    root.querySelectorAll('[data-glp]').forEach(x=> x.classList.toggle('on', x.dataset.glp === p)); };
   const set = (b, c, save)=>{ UI.gBlur = b; UI.gClear = c; v42ApplyGlass(); sync(); if(save) saveUiPrefs(); };
   B.oninput = ()=> set(+B.value, +C.value, false); B.onchange = ()=> set(+B.value, +C.value, true);
   C.oninput = ()=> set(+B.value, +C.value, false); C.onchange = ()=> set(+B.value, +C.value, true);
-  document.querySelectorAll('[data-glp]').forEach(x=> x.onclick = ()=>{ const v = V42_GLASS[x.dataset.glp]; set(v[0], v[1], true); });
+  root.querySelectorAll('[data-glp]').forEach(x=> x.onclick = ()=>{ const v = V42_GLASS[x.dataset.glp]; set(v[0], v[1], true); });
   sync();
+}
+bindAppearanceEvents = (function(orig){ return function(){
+  const r = orig.apply(this, arguments);
+  const card = document.getElementById('v42GlB'); if(card) v42BindGlass(card.closest('.card') || document);
   return r;
 }; })(bindAppearanceEvents);
 
-/* ---------- 12. Tarjimalar ---------- */
+/* ---------- 13. v43 · «Ko'rinish» — barcha rollarda (hodim, filial rahbari, buxgalter, Bosh ofis, admin) ----------
+   Sozlamalar faqat SHU BRAUZERDA saqlanadi (localStorage): boshqa kompyuter yoki telefonga o'tmaydi,
+   serverga ham yuborilmaydi. Chap menyu faqat admin panelida bor — boshqa rollarda «Ixcham menyu» qatori chiqmaydi. */
+function v43LookEl(){
+  const w = document.createElement('div'); w.innerHTML = appearanceCardMarkup().trim();
+  const card = w.firstElementChild; card.classList.add('v43-look');
+  const cs = card.querySelector('#collapsedSw'); if(cs && cs.closest('.set-row')) cs.closest('.set-row').remove();
+  return card;
+}
+function v43BindLook(card){
+  // kartadagi tanlangan holatlarni sahifani qayta chizmasdan yangilaymiz (scroll joyida qoladi)
+  const mark = ()=>{
+    card.querySelectorAll('[data-theme-val]').forEach(b=> b.classList.toggle('on', b.dataset.themeVal === UI.theme));
+    card.querySelectorAll('[data-accent]').forEach(b=> b.classList.toggle('on', String(UI.accent).toLowerCase() === b.dataset.accent));
+    card.querySelectorAll('[data-zoom]').forEach(b=> b.classList.toggle('on', Number(UI.zoom) === Number(b.dataset.zoom)));
+    const cc = card.querySelector('#accentCustom'); if(cc) cc.value = UI.accent;
+  };
+  const apply = ()=>{ saveUiPrefs(); applyUiPrefs(); mark(); };
+  card.querySelectorAll('[data-theme-val]').forEach(b=> b.onclick = ()=>{ UI.theme = b.dataset.themeVal; apply(); });
+  card.querySelectorAll('[data-accent]').forEach(b=> b.onclick = ()=>{ UI.accent = b.dataset.accent; apply(); });
+  const cc = card.querySelector('#accentCustom'); if(cc){ cc.oninput = ()=>{ UI.accent = cc.value; saveUiPrefs(); applyUiPrefs(); }; cc.onchange = apply; }
+  const ls = card.querySelector('#langSelect'); if(ls) ls.onchange = ()=>{ UI.lang = ls.value; saveUiPrefs(); location.reload(); };
+  card.querySelectorAll('[data-zoom]').forEach(b=> b.onclick = ()=>{ UI.zoom = Number(b.dataset.zoom); apply(); });
+  const rb = card.querySelector('#uiResetBtn');
+  if(rb) rb.onclick = ()=>{ const keepTab = UI.lastTab, keepLang = UI.lang; UI = Object.assign({}, UI_DEFAULTS, {lastTab:keepTab}); saveUiPrefs();
+    if(keepLang !== 'uz'){ location.reload(); return; } applyUiPrefs(); const fresh = v43LookEl(); card.replaceWith(fresh); v43BindLook(fresh); try{ i18nApply(fresh); }catch(e){} };
+  v42BindGlass(card);
+  mark();
+}
+function v43PutLook(host, anchorSel){
+  if(!host || host.querySelector('.v43-look')) return;
+  const card = v43LookEl(), anchor = anchorSel && host.querySelector(anchorSel);
+  if(anchor && anchor.parentNode) anchor.parentNode.insertBefore(card, anchor.nextSibling);
+  else (host.querySelector('.ua-profile') || host).appendChild(card);
+  try{ i18nApply(card); }catch(e){}
+  v43BindLook(card);
+}
+// hodim va filial rahbari: «Profil» bo'limida, profil ma'lumotlaridan keyin
+renderUserProfile = (function(orig){ return async function(host){
+  const r = await orig.apply(this, arguments);
+  try{ v43PutLook(host, '.card:has(#upForm)'); }catch(e){ console.warn('Ko‘rinish kartasi', e); }
+  return r;
+}; })(renderUserProfile);
+// buxgalter: eski «Sayt sozlamalari» kartasi o'rniga — to'liq «Ko'rinish» kartasi (shisha effekti bilan)
+renderBuxSettings = (function(orig){ return function(host){
+  const r = orig.apply(this, arguments);
+  try{
+    const old = host && host.querySelector('.card:has([data-bth])');
+    if(old && !host.querySelector('.v43-look')){ const card = v43LookEl(); old.replaceWith(card); try{ i18nApply(card); }catch(e){} v43BindLook(card); }
+  }catch(e){ console.warn('Ko‘rinish kartasi', e); }
+  return r;
+}; })(renderBuxSettings);
+// karta matniga: «faqat shu brauzerda saqlanadi» (barcha rollarda, admin ham)
+appearanceCardMarkup = (function(orig){ return function(){
+  return orig.apply(this, arguments).replace('Saytning rangi, mavzusi, tili va o‘lchamini o‘zingizga moslang.</p>',
+    'Saytning rangi, mavzusi, tili va o‘lchamini o‘zingizga moslang.</p><div class="v43-local">' + v42Ic('monitor') + '<span>Faqat shu brauzerda saqlanadi — boshqa kompyuter yoki telefonda o‘zgarmaydi.</span></div>');
+}; })(appearanceCardMarkup);
+
+/* ---------- 14. v43 · «Bosh ofis» — qat'iy «faqat ko'rish» rejimi ----------
+   Server Bosh ofisning har qanday yozishini rad etadi; endi interfeys ham shuni aniq ko'rsatadi:
+   • o'zgartiradigan boshqaruvlar chiqmaydi (masalan, foydalanuvchidagi «Faol» tugmasi);
+   • «go'yo saqlandi» degan holat bo'lmaydi — o'zgartirishga urinish xato bilan to'xtaydi;
+   • Harakatlar jurnaliga soxta yozuv tushmaydi (faqat kirish va Excel yuklab olish qayd etiladi);
+   • foydalanuvchilarning admin bilan yozishmalari ko'rinmaydi (server ham bermaydi). */
+const V43_RO_LOG_OK = new Set(['kirish', 'export']);
+logAct = (function(orig){ return function(action){
+  if(v28RO() && isAuthed() && !V43_RO_LOG_OK.has(String(action || ''))) return;
+  return orig.apply(this, arguments);
+}; })(logAct);
+['set', 'del'].forEach(op=>{
+  const prev = ST[op]; if(!prev) return;
+  ST[op] = function(col, id){
+    if(v28RO() && isAuthed() && !V28_OK_COLS.has(col) && !(col === AR_USERS && id === (sessionStorage.getItem(ADMIN_ID_KEY) || '')) && Date.now() - v28LastClick < 2500){
+      v28Warn(); return Promise.reject(new Error(t('Sizda faqat ko‘rish huquqi bor')));
+    }
+    return prev.apply(this, arguments);
+  };
+});
+msgThread = (function(orig){ return async function(){ if(v28RO() && isAuthed()) return []; return orig.apply(this, arguments); }; })(msgThread);
+renderUserDetail = (function(orig){ return async function(){
+  const r = await orig.apply(this, arguments);
+  if(v28RO() && isAuthed()){
+    const host = document.getElementById('userDetail');
+    const sw = host && host.querySelector('#uActiveSw'); if(sw && sw.closest('label')) sw.closest('label').remove();   // eski brauzerlar uchun ham
+    if(host) host.querySelectorAll('.hk-section').forEach(sec=>{ const h = sec.querySelector('h3'); if(h && /Yozishma|Переписка|Messages|Conversation/.test(h.textContent))
+      sec.innerHTML = `<h3>${esc(t('Yozishma'))}</h3><div class="v43-ro-note">${v42Ic('lock')}<span>${esc(t('Yozishmalar maxfiy — ularni faqat admin ko‘radi.'))}</span></div>`; });
+  }
+  return r;
+}; })(renderUserDetail);
+
+/* ---------- 15. Tarjimalar ---------- */
 (function(){
   const add = {
     'BirZum Nasiya admini':['Администратор BirZum Nasiya', 'BirZum Nasiya admin'],
@@ -16861,6 +16993,9 @@ bindAppearanceEvents = (function(orig){ return function(){
     'Farqlarni Excelga yuklab olish':['Скачать расхождения в Excel', 'Download differences to Excel'],
     'fayl yo‘q':['нет файлов', 'no files'], 'qo‘shilgan':['добавлен', 'added'], 'arizadan':['из заявки', 'from application'],
     'Saytdagi Bosh shartnomalar:':['Генеральные договоры на сайте:', 'Master contracts on the site:'],
+    'Faqat shu brauzerda saqlanadi — boshqa kompyuter yoki telefonda o‘zgarmaydi.':['Сохраняется только в этом браузере — на других компьютерах и телефонах не меняется.', 'Saved only in this browser — other computers and phones are not affected.'],
+    'Sizda faqat ko‘rish huquqi bor':['У вас только право просмотра', 'You have view-only access'],
+    'Yozishmalar maxfiy — ularni faqat admin ko‘radi.':['Переписка конфиденциальна — её видит только администратор.', 'Conversations are private — only the admin can see them.'],
     'Yopish':['Закрыть', 'Close']
   };
   Object.keys(add).forEach(k=>{ if(!I18N[k]) I18N[k] = add[k]; });

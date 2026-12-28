@@ -1556,10 +1556,14 @@ body.ro-mode [data-reply], body.ro-mode #chatFile{display:none !important;}
   --text:#14202f; --muted:#596579; --ink:#163a48; --ink-2:#22505f;
   --solid:#f7f9fc;
   --g-card:rgba(255,255,255,.6);
-  --g-strong:rgba(255,255,255,.86);
+  --g-strong:rgba(255,255,255,.9);
   --g-edge:rgba(255,255,255,.78);
   --g-inner:inset 0 1px 0 rgba(255,255,255,.7);
   --g-blur:saturate(165%) blur(18px);
+  --g-bar:rgba(255,255,255,.68);
+  --g-bar-blur:saturate(160%) blur(18px);
+  --g-sheen:linear-gradient(135deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,.03) 36%,rgba(255,255,255,0) 55%,rgba(255,255,255,.09) 100%);
+  --bg-op:.77;
   --shadow:0 1px 2px rgba(17,44,66,.04), 0 10px 28px -12px rgba(17,44,66,.18);
   --shadow-h:0 2px 4px rgba(17,44,66,.05), 0 18px 38px -14px rgba(17,44,66,.26);
   --shadow-lg:0 30px 70px -22px rgba(10,25,40,.38);
@@ -1582,6 +1586,8 @@ body.ro-mode [data-reply], body.ro-mode #chatFile{display:none !important;}
   --g-strong:rgba(17,26,43,.9);
   --g-edge:rgba(255,255,255,.09);
   --g-inner:inset 0 1px 0 rgba(255,255,255,.05);
+  --g-bar:rgba(14,21,35,.72);
+  --g-sheen:linear-gradient(135deg,rgba(255,255,255,.045) 0%,rgba(255,255,255,0) 45%,rgba(255,255,255,.02) 100%);
   --shadow:0 1px 2px rgba(0,0,0,.25), 0 12px 32px -14px rgba(0,0,0,.6);
   --shadow-h:0 2px 4px rgba(0,0,0,.3), 0 20px 44px -16px rgba(0,0,0,.7);
   --shadow-lg:0 34px 80px -24px rgba(0,0,0,.75);
@@ -1603,36 +1609,37 @@ h1,h2,h3,.card h2,.page-head h1{letter-spacing:-.01em;}
 
 /* ---------- 2. FON: gradient + yumshoq shakllar ---------- */
 #v42Bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;
+  background:linear-gradient(170deg,#f4f8fa 0%,#ebf1f6 55%,#eef0f8 100%);}
+#v42Bg::before{content:"";position:absolute;inset:0;opacity:var(--bg-op,.77);transition:opacity .3s ease;
   background:
-    radial-gradient(60vmax 48vmax at -8% -12%, rgba(var(--accent-rgb),.30), transparent 62%),
-    radial-gradient(48vmax 42vmax at 108% -4%, rgba(28,167,190,.22), transparent 60%),
-    radial-gradient(56vmax 48vmax at 92% 108%, rgba(99,102,241,.17), transparent 62%),
-    radial-gradient(44vmax 40vmax at 4% 104%, rgba(56,189,248,.16), transparent 60%),
-    linear-gradient(170deg,#f4f8fa 0%,#ebf1f6 55%,#eef0f8 100%);}
-#v42Bg i{position:absolute;display:block;border-radius:50%;}
+    radial-gradient(60vmax 48vmax at -8% -12%, rgba(var(--accent-rgb),.39), transparent 62%),
+    radial-gradient(48vmax 42vmax at 108% -4%, rgba(28,167,190,.29), transparent 60%),
+    radial-gradient(56vmax 48vmax at 92% 108%, rgba(99,102,241,.22), transparent 62%),
+    radial-gradient(44vmax 40vmax at 4% 104%, rgba(56,189,248,.21), transparent 60%);}
+#v42Bg i{position:absolute;display:block;border-radius:50%;opacity:var(--bg-op,.77);transition:opacity .3s ease;}
 #v42Bg .b1{width:36vmax;height:36vmax;right:-9vmax;top:12vh;border-radius:43% 57% 61% 39% / 44% 41% 59% 56%;
-  background:linear-gradient(140deg, rgba(var(--accent-rgb),.34), rgba(28,167,190,.18) 70%);transform:rotate(-14deg);filter:blur(1px);}
+  background:linear-gradient(140deg, rgba(var(--accent-rgb),.44), rgba(28,167,190,.23) 70%);transform:rotate(-14deg);filter:blur(1px);}
 #v42Bg .b2{width:24vmax;height:24vmax;left:-6vmax;bottom:6vh;
-  background:linear-gradient(200deg, rgba(99,102,241,.22), rgba(56,189,248,.16));filter:blur(1px);}
+  background:linear-gradient(200deg, rgba(99,102,241,.29), rgba(56,189,248,.21));filter:blur(1px);}
 #v42Bg .b3{width:11vmax;height:11vmax;left:38vw;top:-3vmax;
-  background:linear-gradient(160deg, rgba(var(--accent-rgb),.22), rgba(255,255,255,0));}
+  background:linear-gradient(160deg, rgba(var(--accent-rgb),.29), rgba(255,255,255,0));}
 #v42Bg::after{content:"";position:absolute;inset:0;
   background-image:radial-gradient(rgba(17,44,66,.075) 1px, transparent 1.3px);background-size:24px 24px;
   -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.85),rgba(0,0,0,.15));mask-image:linear-gradient(180deg,rgba(0,0,0,.85),rgba(0,0,0,.15));}
-:root[data-theme="dark"] #v42Bg{background:
-    radial-gradient(60vmax 48vmax at -8% -12%, rgba(var(--accent-rgb),.19), transparent 62%),
-    radial-gradient(48vmax 42vmax at 108% -4%, rgba(20,184,166,.13), transparent 60%),
-    radial-gradient(56vmax 48vmax at 92% 108%, rgba(99,102,241,.2), transparent 62%),
-    radial-gradient(44vmax 40vmax at 4% 104%, rgba(14,116,144,.2), transparent 60%),
-    linear-gradient(170deg,#0b1424 0%,#080e1a 60%,#0b0f22 100%);}
-:root[data-theme="dark"] #v42Bg .b1{background:linear-gradient(140deg, rgba(var(--accent-rgb),.2), rgba(20,184,166,.1) 70%);}
-:root[data-theme="dark"] #v42Bg .b2{background:linear-gradient(200deg, rgba(99,102,241,.2), rgba(14,116,144,.14));}
-:root[data-theme="dark"] #v42Bg .b3{background:linear-gradient(160deg, rgba(var(--accent-rgb),.14), rgba(255,255,255,0));}
+:root[data-theme="dark"] #v42Bg{background:linear-gradient(170deg,#0b1424 0%,#080e1a 60%,#0b0f22 100%);}
+:root[data-theme="dark"] #v42Bg::before{background:
+    radial-gradient(60vmax 48vmax at -8% -12%, rgba(var(--accent-rgb),.25), transparent 62%),
+    radial-gradient(48vmax 42vmax at 108% -4%, rgba(20,184,166,.17), transparent 60%),
+    radial-gradient(56vmax 48vmax at 92% 108%, rgba(99,102,241,.26), transparent 62%),
+    radial-gradient(44vmax 40vmax at 4% 104%, rgba(14,116,144,.26), transparent 60%);}
+:root[data-theme="dark"] #v42Bg .b1{background:linear-gradient(140deg, rgba(var(--accent-rgb),.26), rgba(20,184,166,.13) 70%);}
+:root[data-theme="dark"] #v42Bg .b2{background:linear-gradient(200deg, rgba(99,102,241,.26), rgba(14,116,144,.18));}
+:root[data-theme="dark"] #v42Bg .b3{background:linear-gradient(160deg, rgba(var(--accent-rgb),.18), rgba(255,255,255,0));}
 :root[data-theme="dark"] #v42Bg::after{background-image:radial-gradient(rgba(255,255,255,.05) 1px, transparent 1.3px);}
 
 /* ---------- 3. SHISHA YUZALAR ---------- */
 .card,.hk-card,#userApp .card,#buxApp .card{
-  background:var(--g-card);border:1px solid var(--g-edge);border-radius:var(--r-lg);
+  background-color:var(--g-card);background-image:var(--g-sheen);border:1px solid var(--g-edge);border-radius:var(--r-lg);
   box-shadow:var(--shadow),var(--g-inner);
   -webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);}
 /* ichma-ich kartochkalarda blur takrorlanmaydi (tezlik uchun) */
@@ -1655,7 +1662,7 @@ h1,h2,h3,.card h2,.page-head h1{letter-spacing:-.01em;}
 /* 4a. Admin: suzib turuvchi shisha yon panel */
 .shell{gap:0;}
 .sidebar{top:12px;height:calc(100vh - 24px);height:calc(100dvh - 24px);margin:12px 0 12px 12px;border-radius:var(--r-xl);
-  background:var(--sidebar-bg);border:1px solid var(--g-edge);box-shadow:var(--shadow),var(--g-inner);
+  background-color:var(--sidebar-bg);background-image:var(--g-sheen);border:1px solid var(--g-edge);box-shadow:var(--shadow),var(--g-inner);
   -webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);}
 .sb-head{border-bottom-color:var(--line-2);}
 .sb-foot{border-top-color:var(--line-2);}
@@ -1674,9 +1681,10 @@ h1,h2,h3,.card h2,.page-head h1{letter-spacing:-.01em;}
 .sb-user:hover{background:linear-gradient(135deg,var(--accent),var(--accent-2));transform:translateY(-1px);}
 .sb-close{display:none;}
 /* sahifa sarlavhasi — yopishqoq shisha panel */
+/* yopishqoq panellar — shisha, lekin doim o'qiladigan darajada (--g-bar) */
 .page-head{position:sticky;top:12px;z-index:35;margin:12px 16px 4px;padding:12px 18px;border-radius:var(--r-lg);
-  background:var(--g-card);border:1px solid var(--g-edge);box-shadow:var(--shadow),var(--g-inner);
-  -webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);}
+  background-color:var(--g-bar);background-image:var(--g-sheen);border:1px solid var(--g-edge);box-shadow:var(--shadow),var(--g-inner);
+  -webkit-backdrop-filter:var(--g-bar-blur);backdrop-filter:var(--g-bar-blur);}
 .page-head h1{font-size:22px;}
 .wrap{padding:12px 16px 40px;}
 .icon-btn{border-radius:12px;background:var(--paper-2);border-color:var(--line);transition:transform .18s var(--ease),color .15s,border-color .15s,box-shadow .18s;}
@@ -1687,8 +1695,8 @@ html.v42-lock,html.v42-lock body{overflow:hidden;}
 
 /* 4b. Hodim / rahbar / buxgalter kabineti: suzuvchi yuqori panel */
 .ua-top{top:12px;width:min(1232px,calc(100% - 24px));margin:12px auto 0;padding:9px 12px 9px 16px;border-radius:var(--r-lg);
-  background:var(--g-card);border:1px solid var(--g-edge);box-shadow:var(--shadow),var(--g-inner);
-  -webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);}
+  background-color:var(--g-bar);background-image:var(--g-sheen);border:1px solid var(--g-edge);box-shadow:var(--shadow),var(--g-inner);
+  -webkit-backdrop-filter:var(--g-bar-blur);backdrop-filter:var(--g-bar-blur);}
 .ua-tabs{gap:4px;padding:4px;border-radius:14px;background:rgba(17,44,66,.045);border:1px solid var(--line-2);}
 :root[data-theme="dark"] .ua-tabs{background:rgba(255,255,255,.04);}
 .ua-tab{border-radius:10px;padding:7px 12px;transition:background .18s var(--ease),color .18s,box-shadow .18s,transform .18s var(--ease);}
@@ -1941,6 +1949,70 @@ button.primary .mi{width:16px;height:16px;}
 .rp-bar i{border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent-2));}
 .mon-tb i{border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--accent),var(--accent-2));}
 
+/* ---------- 10a. Filtr va asboblar qatori (monitoring, hisobotlar) ---------- */
+.v42-tbar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 14px;margin:6px 0 14px;}
+.v42-tbar > .ar-chips{flex:0 1 auto;display:flex;flex-wrap:wrap;gap:4px;padding:4px;margin:0;border:1px solid var(--line-2);border-radius:14px;background:rgba(17,44,66,.045);}
+:root[data-theme="dark"] .v42-tbar > .ar-chips{background:rgba(255,255,255,.04);}
+.v42-tbar .ar-chip{height:32px;padding:0 12px;border:0;border-radius:10px;background:transparent;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;}
+.v42-tbar .ar-chip:hover{background:var(--hover);transform:none;}
+.v42-tbar .ar-chip.on{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--accent-ink);box-shadow:0 6px 14px -8px rgba(var(--accent-rgb),.9);}
+.v42-tbar .ar-chip-n{padding:1px 7px;border-radius:999px;background:rgba(17,44,66,.07);color:var(--muted);font-size:11px;font-weight:700;opacity:1;font-variant-numeric:tabular-nums;}
+:root[data-theme="dark"] .v42-tbar .ar-chip-n{background:rgba(255,255,255,.08);}
+.v42-tbar .ar-chip.on .ar-chip-n{background:rgba(255,255,255,.24);color:inherit;}
+/* o'ng guruh (qidiruv, saralash, Excel) bo'linmaydi: filtrlar yoniga sig'masa — butunlay keyingi qatorga o'tadi va to'liq kenglikni egallaydi */
+.v42-tbar-r{flex:1 1 auto;display:flex;flex-wrap:nowrap;align-items:flex-end;justify-content:flex-end;gap:10px;min-width:0;}
+.v42-tbar-r .hk-search{flex:1 1 260px;min-width:220px;}
+.v42-tbar-r > label{display:flex;flex-direction:column;gap:5px;margin:0;font-size:11.5px;font-weight:600;color:var(--muted);}
+.v42-tbar-r .hk-search input,.v42-tbar-r select,.v42-tbar-r .hk-tool{height:42px;box-sizing:border-box;}
+.v42-tbar-r select{padding:0 30px 0 12px;font-size:13px;border-radius:var(--r-sm);}
+.v42-tbar-r .hk-tool{padding:0 16px;}
+/* planshet va telefon: filtrlar bitta qatorda suriladi; qidiruv + Excel bir qatorda, saralash maydonlari ostida */
+@media (max-width:1100px){
+  .v42-tbar > .ar-chips{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;}
+  .v42-tbar > .ar-chips::-webkit-scrollbar{display:none;}
+  .v42-tbar .ar-chip{flex:none;}
+  .v42-tbar-r{flex-wrap:wrap;flex-basis:100%;}
+  .v42-tbar-r .hk-search{flex:1 1 220px;min-width:0;}
+  .v42-tbar-r > label{flex:1 1 170px;min-width:0;}
+  .v42-tbar-r > label select{width:100%;}
+}
+@media (max-width:760px){
+  .v42-tbar-r .hk-search{order:0;flex-basis:180px;}
+  .v42-tbar-r > .hk-tool{order:1;}
+  .v42-tbar-r > label{order:2;flex-basis:140px;}
+}
+/* karta sarlavhasi + o'ng tomonda tugma */
+.v42-card-h{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;margin:0 0 4px;}
+.v42-card-h > h3{margin:0 !important;}
+.v42-cmp-btn{height:34px !important;padding:0 12px !important;font-size:12.5px !important;}
+.v42-icbtn{width:40px;padding:0 !important;justify-content:center;flex:none;}
+.v42-icbtn .v42e{margin:0 !important;}
+/* Filiallar bo'yicha: Sana | ✕ | Saralash | Excel — bitta qatorda */
+.rp-fil .rp-fil-tools{flex-wrap:wrap;}
+.rp-fil .rp-fil-tools > label:first-child{flex:none;}
+.rp-fil .rp-fil-tools > label:first-child .dt-wrap,.rp-fil .rp-fil-tools > label:first-child input{width:140px;min-width:0;}
+.rp-fil .rp-fil-tools > label:nth-of-type(2){flex:1 1 140px;min-width:0;max-width:280px;}
+.rp-fil .rp-fil-tools > label:nth-of-type(2) select{width:100%;min-width:0;text-overflow:ellipsis;}
+.rp-fil .rp-fil-tools > .hk-tool{flex:none;}
+/* tor kartada: [Sana ✕][Excel] / [Saralash — to'liq kenglikda] */
+.rp-fil{container-type:inline-size;}
+@container (max-width:430px){
+  .rp-fil .rp-fil-tools > .hk-tool{order:1;}
+  .rp-fil .rp-fil-tools > label:nth-of-type(2){order:2;flex-basis:100%;max-width:none;}
+}
+/* sana maydoni va uning «✕» (tozalash) tugmasi — bitta yaxlit guruh */
+.rp-fil .rp-fil-tools > label:first-child + .v42-icbtn{margin-left:-12px;border-top-left-radius:0;border-bottom-left-radius:0;border-left-width:0;width:38px;}
+.rp-fil .rp-fil-tools > label:first-child:has(+ .v42-icbtn) input{border-top-right-radius:0;border-bottom-right-radius:0;}
+/* sana, saralash va tugmalar — bir xil balandlikda, bitta chiziqda */
+.rp-fil-tools{gap:10px 12px;align-items:flex-end;}
+.rp-fil-tools > label{gap:5px;margin:0;font-size:11.5px;font-weight:600;color:var(--muted);}
+.rp-fil-tools input:not([type=checkbox]):not([type=radio]),.rp-fil-tools select{height:40px;box-sizing:border-box;padding:0 12px;border-radius:var(--r-sm);font-size:13px;}
+.rp-fil-tools select{padding-right:30px;}
+.rp-fil-tools .hk-tool,.rp-fil-tools .link-btn{height:40px;box-sizing:border-box;}
+.rp-fil-tools .link-btn{display:inline-flex;align-items:center;padding:0 4px;}
+.rp-fil-tools .hk-search input{height:40px;}
+.rp-fil-tools .ar-chips{padding:0;border:0;}
+
 /* ---------- 10b. EMOJI O'RNIGA IKONKALAR (butun sayt) ---------- */
 .v42e{display:inline-flex;align-items:center;justify-content:center;width:1.15em;height:1.15em;flex:none;vertical-align:-.21em;line-height:1;}
 .v42e svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;overflow:visible;}
@@ -1969,6 +2041,59 @@ input[id^="histSearch_"]{padding-left:34px !important;background-repeat:no-repea
 .ua-req summary h2::after{content:"";display:block;width:16px;height:16px;top:3px;background:var(--muted);
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;}
+
+/* ---------- 10c. Sozlamalar: shisha effekti boshqaruvi ---------- */
+.v42-gl{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:6px 0 16px;border-bottom:1px solid var(--line-2);margin-bottom:8px;}
+.v42-gl-ctl{display:flex;flex-direction:column;gap:14px;min-width:0;}
+.v42-rng{display:grid;grid-template-columns:112px minmax(120px,1fr) 54px;align-items:center;gap:14px;margin:0;font-size:13px;}
+.v42-rng span{font-weight:600;color:var(--ink-2);}
+.v42-rng b{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums;}
+.v42-rng input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;margin:0;border-radius:999px;outline:none;cursor:pointer;
+  background:linear-gradient(90deg,var(--accent) 0 var(--p,50%),rgba(17,44,66,.13) var(--p,50%) 100%);}
+:root[data-theme="dark"] .v42-rng input[type=range]{background:linear-gradient(90deg,var(--accent) 0 var(--p,50%),rgba(255,255,255,.14) var(--p,50%) 100%);}
+.v42-rng input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--accent);box-shadow:0 4px 12px -3px rgba(17,44,66,.4);transition:transform .15s var(--ease);}
+.v42-rng input[type=range]:hover::-webkit-slider-thumb,.v42-rng input[type=range]:focus-visible::-webkit-slider-thumb{transform:scale(1.15);}
+.v42-rng input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--accent);}
+.v42-gl-demo{position:relative;height:124px;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#e3f4cc,#cfe9f2 55%,#dedcf7);border:1px solid var(--line-2);}
+:root[data-theme="dark"] .v42-gl-demo{background:linear-gradient(135deg,#123128,#0f1d36 60%,#1d1a45);}
+.v42-gl-demo i{position:absolute;border-radius:50%;}
+.v42-gl-demo i:nth-child(1){width:130px;height:130px;left:6%;top:-36px;background:linear-gradient(140deg,var(--accent),#22b8cf);}
+.v42-gl-demo i:nth-child(2){width:96px;height:96px;right:8%;bottom:-30px;background:linear-gradient(200deg,#6366f1,#38bdf8);}
+.v42-gl-demo i:nth-child(3){width:42px;height:42px;left:52%;top:10px;background:#f59e0b;}
+.v42-gl-card{position:absolute;inset:22px 18%;border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;justify-content:center;gap:4px;
+  background-color:var(--g-card);background-image:var(--g-sheen);border:1px solid var(--g-edge);box-shadow:var(--shadow),var(--g-inner);
+  -webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);}
+.v42-gl-card b{font-size:14px;color:var(--ink);}
+.v42-gl-card span{font-size:12px;color:var(--muted);}
+.v42-gl-row .seg{flex-wrap:wrap;}
+@media (max-width:760px){ .v42-rng{grid-template-columns:92px minmax(0,1fr) 50px;gap:10px;} .v42-gl-card{inset:20px 8%;} }
+/* Excel bilan solishtirish oynasi */
+.v42-cmp-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 14px;}
+.v42-cmp-sum > div{padding:12px 14px;border-radius:14px;background:var(--paper-2);border:1px solid var(--line-2);}
+.v42-cmp-sum b{display:block;font-size:24px;color:var(--ink);letter-spacing:-.02em;}
+.v42-cmp-sum span{font-size:12px;color:var(--muted);}
+.v42-cmp-sum .hot b{color:var(--danger);}
+.v42-cmp h4{margin:16px 0 8px;font-size:14px;color:var(--ink);}
+.v42-cmp .srv-table td,.v42-cmp .srv-table th{font-size:12.5px;}
+.v42-cmp-why{font-size:12px;color:var(--muted);}
+.v42-cmp-tag{display:inline-block;margin:0 4px 2px 0;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap;background:var(--paper-2);color:var(--ink-2);border:1px solid var(--line-2);}
+.v42-cmp-tag.warn{background:rgba(245,158,11,.14);color:#b45309;border-color:rgba(245,158,11,.3);}
+.v42-cmp-tag.bad{background:rgba(239,68,68,.12);color:#b91c1c;border-color:rgba(239,68,68,.28);}
+.v42-cmp-tag.info{background:rgba(56,189,248,.14);color:#0369a1;border-color:rgba(56,189,248,.3);}
+:root[data-theme="dark"] .v42-cmp-tag.warn{color:#fbbf24;} :root[data-theme="dark"] .v42-cmp-tag.bad{color:#fca5a5;} :root[data-theme="dark"] .v42-cmp-tag.info{color:#7dd3fc;}
+.v42-cmp-li{padding:3px 0;font-size:12.5px;line-height:1.5;}
+.v42-cmp-acts{display:inline-flex;gap:10px;margin-left:6px;white-space:nowrap;}
+.v42-cmp-acts .link-btn{margin:0 !important;padding:0;font-size:12px;}
+.v42-cmp-acts .link-btn.del{color:var(--danger);}
+.v42-cmp-files{font-weight:600;color:var(--ink-2);}
+.v42-cmp td:first-child{min-width:170px;}
+.v42-cmp .hk-table-wrap{min-height:0;max-height:none;}
+.v42-cmp-li .hk-sub,.v42-cmp-files{white-space:nowrap;}
+#v42CmpModal .modal-foot button{flex:0 1 auto;white-space:nowrap;padding-left:22px;padding-right:22px;}
+@media (max-width:760px){ #v42CmpModal .modal-foot button{flex:1 1 160px;white-space:normal;} }
+.v42-cmp td.v42-cmp-why{min-width:220px;max-width:320px;}
+.v42-cmp td{vertical-align:top;}
+.v42-cmp .ok-line{padding:10px 12px;border-radius:12px;background:rgba(22,163,74,.1);color:#15803d;font-weight:600;}
 
 /* ---------- 11. HARAKAT: scroll-animatsiya ---------- */
 @media (prefers-reduced-motion:no-preference){
@@ -2042,15 +2167,15 @@ table.history td .link-btn{display:inline-block;white-space:nowrap;margin:2px 12
 
 /* zaxira: brauzer blur'ni qo'llamasa yoki foydalanuvchi shaffoflikni kamaytirgan bo'lsa — o'qilishi kafolatlanadi */
 @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
-  :root{--g-card:rgba(255,255,255,.92);--paper-2:rgba(255,255,255,.95);--sidebar-bg:rgba(255,255,255,.95);}
-  :root[data-theme="dark"]{--g-card:rgba(18,27,44,.95);--paper-2:rgba(255,255,255,.08);--sidebar-bg:rgba(14,21,35,.97);}
+  :root{--g-card:rgba(255,255,255,.92);--g-bar:rgba(255,255,255,.95);--paper-2:rgba(255,255,255,.95);--sidebar-bg:rgba(255,255,255,.95);}
+  :root[data-theme="dark"]{--g-card:rgba(18,27,44,.95);--g-bar:rgba(14,21,35,.97);--paper-2:rgba(255,255,255,.08);--sidebar-bg:rgba(14,21,35,.97);}
 }
 html.v42-lite .card,html.v42-lite .hk-card,html.v42-lite .v42m,html.v42-lite .pf-tabs.seg,html.v42-lite .chat{-webkit-backdrop-filter:none;backdrop-filter:none;}
 html.v42-lite{--g-card:rgba(255,255,255,.86);}
 html.v42-lite[data-theme="dark"]{--g-card:rgba(17,26,43,.9);}
 @media (prefers-reduced-transparency:reduce){
-  :root{--g-card:rgba(255,255,255,.95);--g-strong:#fff;--sidebar-bg:rgba(255,255,255,.97);}
-  :root[data-theme="dark"]{--g-card:rgba(18,27,44,.97);--g-strong:#141e30;--sidebar-bg:rgba(14,21,35,.98);}
+  :root{--g-card:rgba(255,255,255,.95);--g-strong:#fff;--g-bar:rgba(255,255,255,.97);--g-sheen:none;--sidebar-bg:rgba(255,255,255,.97);}
+  :root[data-theme="dark"]{--g-card:rgba(18,27,44,.97);--g-strong:#141e30;--g-bar:rgba(14,21,35,.98);--g-sheen:none;--sidebar-bg:rgba(14,21,35,.98);}
 }
 @media print{
   #v42Bg{display:none;}
@@ -8811,13 +8936,13 @@ function rpFilialCard(R, mk){
   const col = day ? 'soni' : 'bosh';
   const max = Math.max(1, ...rows.map(f=> f.hamkor));
   const th = (k, label, extra)=> `<th style="text-align:right;cursor:pointer;" data-fsort="${k}" class="${rpFilSort===k?'rp-sorted':''}" title="Shu ustun bo‘yicha saralash">${extra||''}<span>${esc(label)}</span>${rpFilSort===k?' ▼':''}</th>`;
-  return `<div class="card rp-card rp-fil"><h3>Filiallar bo‘yicha</h3>
+  return `<div class="card rp-card rp-fil"><div class="v42-card-h"><h3>Filiallar bo‘yicha</h3><button type="button" class="hk-tool v42-cmp-btn" id="v42CmpBtn" title="Saytdagi hamkorlar sonini Excel fayl (masalan, Rekvizit UMUMIY) bilan solishtirish — qaysi yozuvlar farq qilishini ko‘rsatadi. Hech narsa o‘zgartirilmaydi.">🔎 Excel bilan solishtirish</button><input type="file" id="v42CmpFile" accept=".xlsx,.xls,.xlsm,.csv" hidden></div>
     <p class="sub">${day ? `<span data-noi18n>${esc(boshPlainDate(day))}</span> sanada qo‘shilgan yangi hamkorlar va shu sana holatiga jami hamkorlar` : `${mk?'Shu oyda':'Jami'} tuzilgan Bosh shartnomalar va ro‘yxatdagi hamkorlar`}</p>
     <div class="rp-fil-tools">
       <label>Sana <input type="date" id="rpFilDate" value="${esc(day)}" title="Shu sanada qaysi filial nechta yangi hamkor qo‘shgani"></label>
-      ${day ? '<button type="button" class="link-btn" id="rpFilClear" style="margin:0;">✕ Sanani tozalash</button>' : ''}
+      ${day ? '<button type="button" class="hk-tool v42-icbtn" id="rpFilClear" title="Sanani tozalash — oy bo‘yicha ko‘rish" aria-label="Sanani tozalash">✕</button>' : ''}
       <label>Saralash <select id="rpFilSort">${[['hamkor','Hamkorlar soni (ko‘pi yuqorida)'],['soni', day ? 'Shu sanadagi yangilar' : 'Shartnomalar'],['nomi','Filial nomi (A–Z)']].map(([v,l])=>`<option value="${v}" ${rpFilSort===v || (v==='soni' && rpFilSort==='bosh')?'selected':''}>${esc(l)}</option>`).join('')}</select></label>
-      <button type="button" class="hk-tool" id="rpFilXlsx" title="Jadvalni rasmdagidek Excel faylga yuklab olish">⬇ Excel${day?'':' (bugungi sana)'}</button>
+      <button type="button" class="hk-tool" id="rpFilXlsx" title="${day ? esc(boshPlainDate(day)) + ' holatidagi jadvalni (ekrandagidek) Excel faylga yuklab olish' : 'Ekrandagi jadvalni Excel faylga yuklab olish'}">⬇ Excel</button>
     </div>
     ${rows.length ? `<table class="srv-table rp-fil-table"><thead><tr><th style="width:36px">№</th><th style="cursor:pointer;" data-fsort="nomi" class="${rpFilSort==='nomi'?'rp-sorted':''}">Filial${rpFilSort==='nomi'?' ▲':''}</th>
       ${th(col, day ? 'Yangi (shu sanada)' : 'Shartnomalar')}${th('hamkor', day ? 'Jami (shu sana holatiga)' : 'Hamkorlar')}</tr></thead>
@@ -12253,13 +12378,13 @@ async function renderMonitor(host, admin){
   const cntG = {all:R.stores.length + R.never.length, per:R.actP, act:R.act, stop:R.stopped, never:R.never.length, noreg:R.stores.filter(x=>!x.reg).length};
   const chip = (k,l)=> `<button type="button" class="ar-chip ${MV.grp===k?'on':''}" data-mg="${k}">${esc(l)}<span class="ar-chip-n" data-noi18n>${cntG[k]}</span></button>`;
   const storesCard = `<div class="card rp-card"><h3>Barcha do‘konlar</h3><p class="sub">«Shartnoma» va «Summa» — tanlangan davr; «Oxirgi shartnoma» va «Holati» — butun ma’lumot bo‘yicha. Bir kunlik ro‘yxat uchun: «Oxirgi kun» yoki sanalarni tanlang → «Davrda shartnoma tuzgan».</p>
-      <div class="ar-chips">${chip('all','Hammasi')}${chip('per','Davrda shartnoma tuzgan')}${chip('act','Faol')}${chip('stop','To‘xtagan')}${chip('never','Nofaol')}${cntG.noreg ? chip('noreg','Ro‘yxatda yo‘q') : ''}</div>
-      <div class="rp-fil-tools" style="margin-top:8px;">
-        <div class="hk-search" style="flex:1;min-width:220px;">${ICONS.search}<input type="search" id="monQ" placeholder="Do‘kon nomi, brend, STIR…" value="${esc(MV.q)}"></div>
+      <div class="v42-tbar"><div class="ar-chips">${chip('all','Hammasi')}${chip('per','Davrda shartnoma tuzgan')}${chip('act','Faol')}${chip('stop','To‘xtagan')}${chip('never','Nofaol')}${cntG.noreg ? chip('noreg','Ro‘yxatda yo‘q') : ''}</div>
+      <div class="v42-tbar-r">
+        <div class="hk-search">${ICONS.search}<input type="search" id="monQ" placeholder="Do‘kon nomi, brend, STIR…" value="${esc(MV.q)}"></div>
         <label>Saralash<select id="monSort">${[['c','Shartnomalar soni'],['s','Summa'],['last','Oxirgi shartnoma (yangi)'],['idle','Eng uzoq to‘xtagan'],['n','Nomi (A–Z)']].map(([v,l])=>`<option value="${v}" ${MV.sort===v?'selected':''}>${esc(l)}</option>`).join('')}</select></label>
         <label>«To‘xtagan» — necha kundan beri<select id="monStop">${[7,14,30,60,90].map(n=>`<option value="${n}" ${MV.stop===n?'selected':''}>${n} kun</option>`).join('')}</select></label>
         <button type="button" class="hk-tool" id="monXlsx">${v42Ic('download')}Excel</button>
-      </div>
+      </div></div>
       ${rows.length ? `<div class="hk-table-wrap"><table class="srv-table mon-table"><thead><tr><th>№</th><th>Do‘kon</th><th>STIR</th><th>Filial</th><th style="text-align:right">Shartnoma</th><th style="text-align:right">Summa, so‘m</th><th>Oxirgi shartnoma</th><th>Holati</th></tr></thead>
         <tbody>${rows.map((x,i)=>`<tr><td class="hk-sub" data-noi18n>${(MV.page-1)*MV.per+i+1}</td><td data-noi18n>${esc(x.n)}${x.b?`<div class="hk-sub">${esc(x.b)}</div>`:''}${!x.reg?'<div class="hk-sub" style="color:var(--danger)">ro‘yxatda yo‘q</div>':''}</td><td data-noi18n>${esc(x.stir)}</td><td data-noi18n>${esc(x.f)}</td>
           <td style="text-align:right" data-noi18n><b>${x.c||''}</b>${x.ca && x.ca!==x.c?`<div class="hk-sub">jami ${x.ca}</div>`:''}</td><td style="text-align:right" data-noi18n>${x.s?monMoney(x.s):''}</td><td data-noi18n>${x.last?boshPlainDate(x.last):'—'}</td><td>${monHolat(x)}</td></tr>`).join('')}</tbody></table></div>
@@ -12797,10 +12922,10 @@ async function renderPortfel(host, admin){
   const chip = (k, l)=> `<button type="button" class="ar-chip ${PV.grp===k?'on':''}" data-pg="${k}">${esc(l)}<span class="ar-chip-n" data-noi18n>${cnt[k]}</span></button>`;
   const SH = (l, k, r)=> pfTh(l, k, PV.sort, PV.dir, 'pfsh', r);
   const storesCard = `<div class="card rp-card" id="pfStoresCard"><h3>Do‘konlar portfeli</h3><p class="sub">Yaxshi — PAR 30 5% dan kam · E’tibor talab — 5–15% · Xavfli — 15% va undan ko‘p · ustun nomini bossangiz saralanadi, do‘konni bossangiz — uning kartasi ochiladi</p>
-      <div class="ar-chips">${chip('all','Hammasi')}${chip('ok','Yaxshi')}${chip('mid','E’tibor talab')}${chip('bad','Xavfli')}${cnt.few ? chip('few','Kam shartnoma (<5)') : ''}</div>
-      <div class="rp-fil-tools" style="margin-top:8px;">
-        <div class="hk-search" style="flex:1;min-width:220px;">${ICONS.search}<input type="search" id="pfQ" placeholder="Do‘kon nomi, brend, filial…" value="${esc(PV.q)}"></div>
-        <button type="button" class="hk-tool" id="pfXlsx">${v42Ic('download')}Excel</button></div>
+      <div class="v42-tbar"><div class="ar-chips">${chip('all','Hammasi')}${chip('ok','Yaxshi')}${chip('mid','E’tibor talab')}${chip('bad','Xavfli')}${cnt.few ? chip('few','Kam shartnoma (<5)') : ''}</div>
+      <div class="v42-tbar-r">
+        <div class="hk-search">${ICONS.search}<input type="search" id="pfQ" placeholder="Do‘kon nomi, brend, filial…" value="${esc(PV.q)}"></div>
+        <button type="button" class="hk-tool" id="pfXlsx">${v42Ic('download')}Excel</button></div></div>
       ${rows.length ? `<div class="hk-table-wrap"><table class="srv-table mon-table pf-stable"><thead><tr><th>№</th>${SH('Do‘kon', 'name')}${SH('Filial', 'f')}${SH('Shartnoma', 'n', 1)}${SH('Mijoz', 'cl', 1)}${SH('Portfel', 'od', 1)}${SH('O‘z vaqtida', 'ok', 1)}${SH('1–30', 'b1', 1)}${SH('31–90', 'b23', 1)}${SH('90+', 'b4', 1)}${SH('Muddati o‘tgan', 'over', 1)}${SH('PAR 30', 'par', 1)}<th>Baho</th></tr></thead>
         <tbody>${rows.map((x, i)=>`<tr class="pf-row" data-pfs="${esc(pfSKey(x))}"><td class="hk-sub" data-noi18n>${(PV.page - 1) * PV.per + i + 1}</td><td data-noi18n><b class="pf-link">${esc(x.n)}</b>${x.b ? `<div class="hk-sub">${esc(x.b)}</div>` : ''}${!x.reg ? '<div class="hk-sub" style="color:var(--danger)">ro‘yxatda topilmadi</div>' : ''}</td><td data-noi18n>${esc(x.f)}</td>
           <td style="text-align:right" data-noi18n>${pfN(x.m[PM.n])}</td><td style="text-align:right" data-noi18n>${pfN(x.m[PM.cl])}</td><td style="text-align:right" data-noi18n><b>${monShort(x.m[PM.od])}</b></td>
@@ -15918,8 +16043,9 @@ function v42Ic(n, cls){ return `<svg class="mi${cls ? ' ' + cls : ''}" viewBox="
 
 /* ---------- 2. Asosiy rang — shisha fon va soyalar uchun RGB ---------- */
 // juda kuchsiz qurilmalarda (≤2 GB xotira yoki 2 yadro + ≤4 GB) kartochkalardagi blur o'chiriladi — sayt sekinlashmasin
+let V42_LITE_DEV = false;
 try{ const dm = navigator.deviceMemory || 8, hc = navigator.hardwareConcurrency || 8;
-  if(dm <= 2 || (hc <= 2 && dm <= 4)) document.documentElement.classList.add('v42-lite'); }catch(e){}
+  V42_LITE_DEV = dm <= 2 || (hc <= 2 && dm <= 4); if(V42_LITE_DEV) document.documentElement.classList.add('v42-lite'); }catch(e){}
 applyUiPrefs = (function(orig){ return function(){
   const r = orig.apply(this, arguments);
   try{
@@ -16432,7 +16558,267 @@ function v42MonthInit(){
   }catch(e){ console.warn(e); }
 }
 
-/* ---------- 9. Tarjimalar ---------- */
+/* ---------- 10. Hisobotlar → «Filiallar bo'yicha»: sana, Excel va solishtirish ----------
+   • Sana maydoni standart holatda bugungi sana bilan ochiladi — jadval ham, Excel ham aynan shu sana bo'yicha.
+   • Excel har doim ekrandagi jadvalning o'zini beradi: sana tanlangan bo'lsa — o'sha sana holati,
+     sana tozalangan bo'lsa — tanlangan oy (davr) bo'yicha jadval. */
+//   «Davr» (oy) o'zgartirilsa, sana shu oyning oxirgi kuniga o'tadi (joriy oy yoki «Butun davr» — bugun),
+//   shunda karta sahifadagi qolgan hisobotlar bilan bir xil davrni ko'rsatadi.
+let v42RpMk = null;
+function v42CurMk(){ const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`; }
+function v42AsOf(mk){ const t = todayISO(); if(!mk || mk === 'all' || mk >= t.slice(0, 7)) return t; const [y, m] = mk.split('-').map(Number); return `${mk}-${pad2(new Date(y, m, 0).getDate())}`; }
+renderReports = (function(orig){ return function(){
+  const mk = rpMonth || v42CurMk();
+  if(mk !== v42RpMk){
+    const first = v42RpMk === null; v42RpMk = mk;
+    if(!first || !rpFilDate){ rpFilDate = v42AsOf(mk); if(rpFilSort === 'bosh') rpFilSort = 'soni'; }
+  }
+  return orig.apply(this, arguments);
+}; })(renderReports);
+rpFilialExcel = function(){
+  const mk = rpMonth === 'all' ? '' : rpMonth, day = rpFilDate;
+  const rows = rpFilialRows(mk);
+  let aoa, name;
+  if(day){
+    const tot = rows.reduce((a, f)=>({soni:a.soni + f.soni, hamkor:a.hamkor + f.hamkor}), {soni:0, hamkor:0});
+    aoa = [[`BirZum Nasiya bo‘yicha filiallar tomonidan tuzilgan shartnomalar soni ${boshPlainDate(day)} yil holatiga`, '', '', ''], [], ['№', 'Filial', 'Soni', 'Jami']]
+      .concat(rows.map((f, i)=> [i + 1, f.f, f.soni || '', f.hamkor]))
+      .concat([['', 'Jami', tot.soni || '', tot.hamkor]]);
+    name = `BirZum_filiallar_${day}.xlsx`;
+  }else{
+    const tot = rows.reduce((a, f)=>({bosh:a.bosh + f.bosh, hamkor:a.hamkor + f.hamkor}), {bosh:0, hamkor:0});
+    aoa = [[`BirZum Nasiya: filiallar bo‘yicha Bosh shartnomalar va hamkorlar — ${rpMonthLabel(mk)}`, '', '', ''], [], ['№', 'Filial', 'Shartnomalar (davr)', 'Hamkorlar (jami)']]
+      .concat(rows.map((f, i)=> [i + 1, f.f, f.bosh, f.hamkor]))
+      .concat([['', 'Jami', tot.bosh, tot.hamkor]]);
+    name = `BirZum_filiallar_${mk || 'butun_davr'}.xlsx`;
+  }
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws['!merges'] = [{s:{r:0, c:0}, e:{r:0, c:3}}];
+  ws['!cols'] = [{wch:6}, {wch:28}, {wch:day ? 10 : 20}, {wch:day ? 10 : 18}];
+  ws['!rows'] = [{hpt:36}];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Filiallar');
+  XLSX.writeFile(wb, name);
+};
+// «Excel bilan solishtirish»: saytdagi hamkorlar ↔ Excel fayl (faqat ko'rish uchun — hech narsa o'zgartirilmaydi).
+// Juftlash import bilan aynan bir xil: STIR bo'yicha, bir xil STIR'li bir nechta yozuv bo'lsa — filial bo'yicha.
+document.addEventListener('click', e=>{ const b = e.target.closest && e.target.closest('#v42CmpBtn'); if(b){ const f = document.getElementById('v42CmpFile'); if(f){ f.value = ''; f.click(); } } });
+document.addEventListener('change', e=>{ if(e.target && e.target.id === 'v42CmpFile' && e.target.files && e.target.files[0]) v42CmpRun(e.target.files[0]); });
+async function v42CmpRun(file){
+  const key = 'hamkor';
+  if(typeof XLSX === 'undefined'){ alert('Excel kutubxonasi yuklanmadi. Internet aloqasini tekshirib, sahifani qayta yuklang.'); return; }
+  let res;
+  try{
+    const wb = XLSX.read(await file.arrayBuffer(), {type:'array', cellDates:true});
+    const matchers = buildFieldMatchers(key), cand = new Set();
+    matchers.forEach(m=> m.candidates.forEach(c=>{ if(c) cand.add(c); }));
+    let best = {sn:null, hr:0, score:-1};
+    wb.SheetNames.forEach(sn=>{
+      let aoa = []; try{ aoa = XLSX.utils.sheet_to_json(wb.Sheets[sn], {header:1, defval:'', raw:false, blankrows:false}); }catch(e){}
+      for(let r = 0; r < Math.min(aoa.length, 20); r++){ let sc = 0; (aoa[r] || []).forEach(c=>{ if(cand.has(normKey(c))) sc++; }); if(sc > best.score) best = {sn, hr:r, score:sc}; }
+    });
+    if(!best.sn || best.score < 2) throw new Error('Faylda hamkorlar ustunlari (Tashkilot nomi, STIR, Filial…) topilmadi.');
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[best.sn], {range:best.hr, defval:'', raw:false, dateNF:'yyyy-mm-dd'});
+    const bm = buildFieldMatchers('bosh');      // faqat ko'rsatish uchun: qatordagi shartnoma raqami va sanasi
+    const coreLabels = (IMPORT_CORE[key] || []).map(k=> (FIELDS[key].find(f=> f[0] === k) || [])[1]).filter(Boolean);
+    const F = {all:0, blank:0, noFil:[], valid:[], byKey:new Map()};
+    rows.forEach(row=>{
+      const d = importRowToData(key, row, matchers), line = row.__rowNum__ != null ? row.__rowNum__ + 1 : 0;
+      if(!String(d.tashkilot_nomi || '').trim() && !String(d.stir || '').trim()){ F.blank++; return; }   // bo'sh shablon qator
+      F.all++;
+      let c = {}; try{ c = importRowToData('bosh', row, bm) || {}; }catch(e){}
+      const it = {d, line, raw:String(d.filial == null ? '' : d.filial).trim(), k:importMergeKey(key, d), no:String(c.shartnoma_raqami || '').trim(), dt:String(c.shartnoma_sanasi || '').trim()};
+      if(!F.byKey.has(it.k)) F.byKey.set(it.k, []); F.byKey.get(it.k).push(it);
+      if(!normFilial(d.filial)){ F.noFil.push(it); return; }
+      const miss = validate(key, d).filter(l=> coreLabels.includes(l)); if(miss.length) it.miss = miss;
+      F.valid.push(it);
+    });
+    // juftlash — importdagi bilan aynan bir xil: STIR bo'yicha; bir xil STIR'li bir nechta yozuv bo'lsa — avval filial, keyin tartib
+    const index = new Map();
+    (DB.hamkor || []).slice().sort((a, b)=> (Number((a.data || {}).no) || 1e9) - (Number((b.data || {}).no) || 1e9) || String(a.createdAt || '').localeCompare(String(b.createdAt || '')))
+      .forEach(r=>{ const k = importMergeKey(key, r.data || {}, r.kind); if(!index.has(k)) index.set(k, []); index.get(k).push(r); });
+    const plan = new Map(); F.valid.forEach(it=>{ if(!plan.has(it.k)) plan.set(it.k, []); plan.get(it.k).push(it); });
+    const kept = new Set(), fileOnly = [], moved = [];
+    plan.forEach((items, k)=>{
+      const exs = (index.get(k) || []).slice(), pair = new Map();
+      items.forEach((it, i)=>{ const j = exs.findIndex(r=> r && fKey((r.data || {}).filial) === fKey(it.d.filial)); if(j >= 0){ pair.set(i, exs[j]); exs[j] = null; } });
+      const rest = exs.filter(Boolean);
+      items.forEach((it, i)=>{ if(!pair.has(i)) pair.set(i, rest.shift() || null); });
+      items.forEach((it, i)=>{ const ex = pair.get(i);
+        if(!ex){ fileOnly.push(it); return; }
+        kept.add(ex.id);
+        if(fKey((ex.data || {}).filial) !== fKey(it.d.filial)) moved.push({ex, it});
+      });
+    });
+    const siteFil = (DB.hamkor || []).filter(r=> normFilial((r.data || {}).filial));
+    // saytda ortiqcha yozuvlar — STIR bo'yicha guruhlab (bir hamkorning barcha yozuvlari birga ko'rsatiladi)
+    const groups = new Map();
+    siteFil.filter(r=> !kept.has(r.id)).forEach(r=>{ const k = importMergeKey(key, r.data || {}, r.kind); if(!groups.has(k)) groups.set(k, {k, extra:0}); groups.get(k).extra++; });
+    const siteOnly = [...groups.values()].map(g=>{
+      const recs = siteFil.filter(r=> importMergeKey(key, r.data || {}, r.kind) === g.k).sort((a, b)=> String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
+      const xl = F.byKey.get(g.k) || [], xlFil = xl.filter(x=> normFilial(x.d.filial)), d = (recs[0] || {}).data || {};
+      const stir = String(d.stir || '').trim(), bosh = stir ? (DB.bosh || []).filter(b=> String((b.data || {}).stir || '').trim() === stir) : [];
+      let kind, why;
+      if(xl.length && xlFil.length && xl.length > xlFil.length){
+        kind = 'old'; why = `Excelda eski qatorning «Filial»i ${xl.some(x=> !normFilial(x.d.filial) && x.raw === '0') ? '«0»' : 'bo‘sh'} — Excel bu hamkorni ${xlFil.length} marta sanaydi, saytda esa ${recs.length} ta yozuv bor. Ortiqcha ${g.extra} tasini o‘chiring.`;
+      }else if(xl.length && !xlFil.length){
+        kind = 'old'; why = `Excelda bu STIR bor, lekin «Filial» ${xl.some(x=> x.raw === '0') ? '«0»' : 'bo‘sh'} — Excel uni sanamaydi, saytda esa filial bilan turibdi.`;
+      }else if(!xl.length){
+        kind = 'new'; why = recs.some(r=> r.fromAriza) ? 'Saytda ariza orqali qo‘shilgan, Excelga hali yozilmagan — Excelga qo‘shing.' : 'Excelda bu STIR umuman yo‘q (saytda qo‘lda qo‘shilgan yoki Exceldan o‘chirilgan).';
+      }else{
+        kind = 'dup'; why = `Saytda shu STIR bilan ${recs.length} ta yozuv, Excelda (filial bilan) ${xlFil.length} ta. Ortiqcha ${g.extra} tasini o‘chiring.`;
+      }
+      return {k:g.k, extra:g.extra, recs, xl, bosh, kind, why, d};
+    }).sort((a, b)=> String(a.d.filial || '').localeCompare(String(b.d.filial || '')) || String(a.d.tashkilot_nomi || '').localeCompare(String(b.d.tashkilot_nomi || '')));
+    // filiallar kesimida
+    const cnt = new Map(), name = new Map();
+    const bump = (f, i)=>{ const k = fKey(f); if(!cnt.has(k)){ cnt.set(k, [0, 0]); name.set(k, FILIAL_CFG.find(x=> fKey(x) === k) || normFilial(f)); } cnt.get(k)[i]++; };
+    siteFil.forEach(r=> bump(r.data.filial, 0)); F.valid.forEach(it=> bump(it.d.filial, 1));
+    const fil = [...cnt.entries()].map(([k, v])=> ({f:name.get(k), site:v[0], file:v[1]})).filter(x=> x.site !== x.file).sort((a, b)=> Math.abs(b.site - b.file) - Math.abs(a.site - a.file) || a.f.localeCompare(b.f));
+    const dupF = [...F.byKey.entries()].map(([k, l])=> ({k, l:l.filter(x=> normFilial(x.d.filial))})).filter(x=> x.l.length > 1);
+    res = {fileObj:file, file:file.name, sheet:best.sn, F, uniq:new Set(F.valid.map(x=> x.k)).size, siteN:siteFil.length, extraN:siteOnly.reduce((a, g)=> a + g.extra, 0), siteOnly, fileOnly, moved, fil, dupF};
+  }catch(e){ alert('Faylni o‘qib bo‘lmadi: ' + (e && e.message ? e.message : e)); return; }
+  v42CmpModal(res);
+}
+function v42CmpModal(R){
+  const fx = R.F, diff = R.siteN - fx.valid.length, zero = fx.noFil.filter(x=> x.raw === '0').length;
+  const tbl = (head, body)=> `<div class="hk-table-wrap" style="max-height:none;"><table class="srv-table"><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
+  const nm = d=> `<b>${esc(d.tashkilot_nomi || '—')}</b>${d.brend ? `<div class="hk-sub">${esc(d.brend)}</div>` : ''}`;
+  const dd = v=> esc(boshPlainDate(v) || v || '');
+  const xlLine = x=> `<div class="v42-cmp-li"><b>${x.line}-qator</b>${x.no ? ' · ' + esc(x.no) : ''}${x.dt ? ' · ' + dd(x.dt) : ''} · ${normFilial(x.d.filial) ? esc(x.d.filial) : `<span class="v42-cmp-tag warn">Filial ${x.raw === '0' ? '«0»' : 'bo‘sh'}</span>`}</div>`;
+  const tone = {old:'warn', dup:'bad', new:'info'}, tag = {old:'Yangilangan shartnoma', dup:'Nusxa', new:'Excelda yo‘q'};
+  const m = document.createElement('div'); m.className = 'modal-back'; m.id = 'v42CmpModal';
+  m.innerHTML = `<div class="modal" style="max-width:1100px;"><div class="modal-head"><h3>Saytdagi hamkorlar ↔ Excel fayl</h3><button type="button" class="modal-x" data-x>✕</button></div>
+    <div class="modal-body v42-cmp">
+      <p class="sub" style="margin-top:0;"><span>Fayl:</span> <b data-noi18n>${esc(R.file)}</b> · <span>varaq:</span> <b data-noi18n>${esc(R.sheet)}</b>. <span>Solishtirish hech narsani o‘zgartirmaydi. Ikkala tomonda hisoblash qoidasi bir xil: «Filial» ustuni bo‘sh yoki «0» bo‘lgan qator hisobga olinmaydi.</span></p>
+      <div class="v42-cmp-sum">
+        <div><b>${R.siteN}</b><span>Saytda (filiali bor hamkorlar)</span></div>
+        <div><b>${fx.valid.length}</b><span>Excelda (filiali bor qatorlar)</span></div>
+        <div class="${diff ? 'hot' : ''}"><b>${diff > 0 ? '+' + diff : diff}</b><span>Farq (sayt − Excel)</span></div>
+        <div><b>${fx.noFil.length}</b><span>${zero ? `Excelda filiali bo‘sh yoki «0» qatorlar («0» — ${zero} ta)` : 'Excelda filiali bo‘sh qatorlar'}</span></div>
+      </div>
+      ${!R.siteOnly.length && !R.fileOnly.length && !R.moved.length ? `<div class="ok-line">✓ Sayt va Excel to‘liq mos: har bir yozuv o‘z juftiga ega.</div>` : ''}
+      ${R.fil.length ? `<h4>Farq qilayotgan filiallar</h4>${tbl(['Filial', 'Saytda', 'Excelda', 'Farq'], R.fil.map(x=>`<tr><td>${esc(x.f)}</td><td style="text-align:right">${x.site}</td><td style="text-align:right">${x.file}</td><td style="text-align:right"><b>${x.site - x.file > 0 ? '+' : ''}${x.site - x.file}</b></td></tr>`).join(''))}` : ''}
+      ${R.siteOnly.length ? `<h4>Saytda ortiqcha — ${R.extraN} ta yozuv (${R.siteOnly.length} ta hamkor)</h4>
+        <p class="hint" style="margin:0 0 8px;">Har bir hamkorning saytdagi barcha yozuvlari va Exceldagi barcha qatorlari yonma-yon ko‘rsatilgan. Ortiqcha (eski) yozuvni tanlab o‘chiring — odatda fayllari yo‘q, oldinroq qo‘shilgani. O‘chirishdan oldin tasdiq so‘raladi. Yangi hamkor bo‘lsa — uni Excelga qo‘shing.</p>
+        ${tbl(['Hamkor', 'Saytdagi yozuvlar', 'Exceldagi qatorlar', 'Sababi'], R.siteOnly.map(g=>`<tr>
+          <td>${nm(g.d)}<div class="hk-sub">STIR ${esc(g.d.stir || '—')} · ${esc(g.d.filial || '')}</div></td>
+          <td>${g.recs.map((r, i)=>`<div class="v42-cmp-li"><b>${i + 1})</b> <span>qo‘shilgan</span> ${esc(arFmtDT(r.createdAt) || '—')}${r.fromAriza ? ' · <span>arizadan</span>' : ''}${(r.data || {}).login ? ' · ' + esc(r.data.login) : ''} · <span class="${r.fileCount ? 'v42-cmp-files' : 'hk-sub'}">${r.fileCount ? r.fileCount + ' ta fayl' : 'fayl yo‘q'}</span>
+            <span class="v42-cmp-acts"><button type="button" class="link-btn" data-hk="${esc(r.id)}">Ochish</button><button type="button" class="link-btn del" data-act="del" data-hkdel="${esc(r.id)}">O‘chirish</button></span></div>`).join('')}
+            ${g.bosh.length ? `<div class="hk-sub" style="margin-top:4px;"><span>Saytdagi Bosh shartnomalar:</span> ${g.bosh.map(b=> esc((b.data || {}).shartnoma_raqami || '—') + (b.data && b.data.shartnoma_sanasi ? ' (' + dd(b.data.shartnoma_sanasi) + ')' : '')).join(', ')}</div>` : ''}</td>
+          <td>${g.xl.length ? g.xl.map(xlLine).join('') : '<span class="hk-sub">— Excelda yo‘q —</span>'}</td>
+          <td class="v42-cmp-why"><span class="v42-cmp-tag ${tone[g.kind]}">${tag[g.kind]}</span> ${esc(g.why)}</td></tr>`).join(''))}` : ''}
+      ${R.fileOnly.length ? `<h4>Excelda bor, saytda yo‘q — ${R.fileOnly.length} ta</h4>${tbl(['Excel qatori', 'Hamkor', 'STIR', 'Filial', 'Shartnoma'], R.fileOnly.map(x=>`<tr><td>${x.line}</td><td>${nm(x.d)}${x.miss ? `<div class="hk-sub">Import qilinmaydi — bo‘sh: ${esc(x.miss.join(', '))}</div>` : ''}</td><td>${esc(x.d.stir || '')}</td><td>${esc(x.d.filial || '')}</td><td>${esc(x.no || '—')}${x.dt ? `<div class="hk-sub">${dd(x.dt)}</div>` : ''}</td></tr>`).join(''))}<p class="hint">Bularni saytga qo‘shish uchun: Sozlamalar → Import (Excel/CSV).</p>` : ''}
+      ${R.moved.length ? `<h4>Ikkala joyda bor, lekin filiali boshqacha — ${R.moved.length} ta</h4>${tbl(['Excel qatori', 'Hamkor', 'STIR', 'Saytda', 'Excelda'], R.moved.map(x=>`<tr><td>${x.it.line}</td><td>${nm(x.it.d)}</td><td>${esc(x.it.d.stir || '')}</td><td>${esc((x.ex.data || {}).filial || '—')}</td><td>${esc(x.it.d.filial || '')}</td></tr>`).join(''))}` : ''}
+      ${R.dupF.length ? `<h4>Excelda bitta STIR bir necha marta (hammasida filial bor) — ${R.dupF.length} ta</h4><p class="hint" style="margin:0 0 8px;">Bular saytda ham, Excelda ham alohida hamkor sifatida sanaladi, shuning uchun STIR bo‘yicha noyob hamkorlar soni — <b>${R.uniq}</b> ta. Agar bu yangilangan shartnoma bo‘lsa — eski qatorning «Filial» ustunini tozalang. Agar ikkinchi do‘kon bo‘lsa — hammasi to‘g‘ri.</p>${tbl(['Hamkor', 'STIR', 'Exceldagi qatorlar'], R.dupF.map(x=>`<tr><td>${nm(x.l[0].d)}</td><td>${esc(x.l[0].d.stir || '')}</td><td>${x.l.map(y=> xlLine(y).replace('</div>', (y.d.login ? ' · ' + esc(y.d.login) : '') + '</div>')).join('')}</td></tr>`).join(''))}` : ''}
+    </div>
+    <div class="modal-foot"><button type="button" class="primary" id="v42CmpX">⬇ Farqlarni Excelga yuklab olish</button><button type="button" class="secondary" data-x>Yopish</button></div></div>`;
+  document.body.appendChild(m);
+  const close = ()=> m.remove();
+  m.querySelectorAll('[data-x]').forEach(b=> b.onclick = close);
+  m.onclick = e=>{ if(e.target === m) close(); };
+  m.querySelectorAll('[data-hk]').forEach(b=> b.onclick = ()=>{ close(); hamkorEditingId = b.dataset.hk; activeTab = 'hamkor'; UI.lastTab = 'hamkor'; saveUiPrefs(); renderApp(); });
+  // ortiqcha yozuvni shu yerning o'zida o'chirish (odatdagi tasdiq bilan), keyin solishtirish qayta hisoblanadi
+  m.querySelectorAll('[data-hkdel]').forEach(b=> b.onclick = async ()=>{
+    if(document.body.classList.contains('ro-mode')) return;
+    const id = b.dataset.hkdel; await hamkorDelete(id);
+    if((DB.hamkor || []).some(r=> r.id === id)) return;                 // bekor qilindi
+    close(); if(activeTab === 'hisobot') renderReports();
+    if(R.fileObj) v42CmpRun(R.fileObj);
+  });
+  m.querySelector('#v42CmpX').onclick = ()=>{
+    const wb = XLSX.utils.book_new();
+    const add = (nm, a, w)=>{ if(a.length > 1){ const ws = XLSX.utils.aoa_to_sheet(a); if(w) ws['!cols'] = w.map(x=> ({wch:x})); XLSX.utils.book_append_sheet(wb, ws, nm); } };
+    const D = r=> r.data || {}, xs = x=> `${x.line}-qator${x.no ? ' ' + x.no : ''}${x.dt ? ' (' + (boshPlainDate(x.dt) || x.dt) + ')' : ''}: ${normFilial(x.d.filial) ? x.d.filial : 'Filial ' + (x.raw === '0' ? '«0»' : 'bo‘sh')}`;
+    add('Filiallar', [['Filial', 'Saytda', 'Excelda', 'Farq']].concat(R.fil.map(x=> [x.f, x.site, x.file, x.site - x.file])), [24, 10, 10, 8]);
+    add('Saytda ortiqcha', [['Hamkor', 'STIR', 'Filial', 'Saytdagi yozuv', 'Saytga qo‘shilgan', 'Login', 'Fayllar', 'Exceldagi qatorlar', 'Sababi']].concat([].concat(...R.siteOnly.map(g=> g.recs.map((r, i)=> [D(r).tashkilot_nomi || '', D(r).stir || '', D(r).filial || '', (i + 1) + ' / ' + g.recs.length, arFmtDT(r.createdAt) || '', D(r).login || '', r.fileCount || 0, g.xl.map(xs).join('; '), g.why])))), [34, 16, 18, 12, 18, 18, 8, 60, 70]);
+    add('Saytda yo‘q', [['Excel qatori', 'Hamkor', 'STIR', 'Filial', 'Shartnoma №', 'Shartnoma sanasi']].concat(R.fileOnly.map(x=> [x.line, x.d.tashkilot_nomi || '', x.d.stir || '', x.d.filial || '', x.no, x.dt])), [10, 34, 16, 18, 14, 14]);
+    add('Filiali farqli', [['Excel qatori', 'Hamkor', 'STIR', 'Saytda', 'Excelda']].concat(R.moved.map(x=> [x.it.line, x.it.d.tashkilot_nomi || '', x.it.d.stir || '', D(x.ex).filial || '', x.it.d.filial || ''])), [10, 34, 16, 18, 18]);
+    add('Bir STIR bir necha marta', [['Hamkor', 'STIR', 'Excel qatori', 'Shartnoma №', 'Sana', 'Login', 'Filial']].concat([].concat(...R.dupF.map(x=> x.l.map(y=> [y.d.tashkilot_nomi || '', y.d.stir || '', y.line, y.no, y.dt, y.d.login || '', y.d.filial || ''])))), [34, 16, 10, 14, 12, 20, 18]);
+    if(!wb.SheetNames.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Farq topilmadi — sayt va Excel to‘liq mos.']]), 'Natija');
+    XLSX.writeFile(wb, `Solishtirish_hamkorlar_${todayISO()}.xlsx`);
+  };
+}
+
+/* ---------- 11. Sozlamalar → Ko'rinish: shisha effekti (blur va shaffoflik) ----------
+   Xiralik (blur) — orqa fon qanchalik xiralashadi; Shaffoflik — orqa fon qanchalik ko'rinadi.
+   Oshirilganda bloklar haqiqiy shisha / kristall kabi: yorug' qirralar, yaltirash va yorqinroq fon.
+   Tanlov shu brauzerda saqlanadi (mavzu va rang kabi). */
+Object.assign(UI_DEFAULTS, {gBlur:18, gClear:40});
+const V42_GLASS = {off:[0, 0], mat:[26, 28], glass:[18, 40], crystal:[12, 85]};
+function v42GlassVals(){
+  let b = Number(UI.gBlur), c = Number(UI.gClear);
+  if(UI.gBlur == null || !isFinite(b)) b = 18; if(UI.gClear == null || !isFinite(c)) c = 40;
+  return {b:Math.max(0, Math.min(40, Math.round(b))), c:Math.max(0, Math.min(100, Math.round(c)))};
+}
+function v42GlassPreset(b, c){ return (Object.entries(V42_GLASS).find(([, v])=> v[0] === b && v[1] === c) || [''])[0]; }
+const V42_GVARS = ['--g-card', '--g-strong', '--g-bar', '--g-edge', '--g-inner', '--g-blur', '--g-bar-blur', '--g-sheen', '--paper', '--paper-2', '--input-bg', '--hover', '--sidebar-bg', '--bg-op'];
+function v42ApplyGlass(){
+  const root = document.documentElement, st = root.style, dark = effectiveTheme() === 'dark';
+  const {b, c} = v42GlassVals(), custom = !(b === 18 && c === 40);
+  let canBlur = true; try{ canBlur = CSS.supports('backdrop-filter', 'blur(1px)') || CSS.supports('-webkit-backdrop-filter', 'blur(1px)'); }catch(e){}
+  const reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-transparency: reduce)').matches);
+  root.classList.toggle('v42-lite', V42_LITE_DEV && !custom);     // kuchsiz qurilmada standart holatda blur o'chiq; foydalanuvchi o'zi tanlasa — uning tanlovi
+  if(!canBlur || reduce || root.classList.contains('v42-lite')){ V42_GVARS.forEach(v=> st.removeProperty(v)); return; }
+  const k = c / 100, r3 = x=> Math.round(Math.max(0, Math.min(1, x)) * 1000) / 1000, w = a=> `rgba(255,255,255,${r3(a)})`;
+  // k = 0.4 va 18px (standart «Shisha») bo'lganda qiymatlar CSS'dagi asl dizayn bilan bir xil chiqadi
+  const card = dark ? .88 - k * .8 : .96 - k * .84;
+  const bar = Math.max(card, dark ? .86 - k * .35 : .84 - k * .4);          // yopishqoq sarlavha/menyu — har doim o'qiladigan
+  const side = Math.max(card, dark ? .78 - k * .45 : .74 - k * .4);         // chap menyu
+  const strong = dark ? .98 - k * .2 : .99 - k * .22;                         // oynalar (modal), ochiladigan ro'yxatlar — doim zich
+  const sat = Math.round(125 + b * 1.6 + k * 30);
+  const set = (n, v)=> st.setProperty(n, v);
+  set('--g-blur', b ? `saturate(${sat}%) blur(${b}px)` : 'none');
+  set('--g-bar-blur', b ? `saturate(${Math.max(150, sat)}%) blur(${Math.max(b, 16)}px)` : 'none');
+  set('--bg-op', String(r3(.62 + k * .38)));
+  if(dark){
+    set('--g-card', `rgba(16,24,40,${r3(card)})`); set('--g-strong', `rgba(17,26,43,${r3(strong)})`); set('--g-bar', `rgba(14,21,35,${r3(bar)})`);
+    set('--sidebar-bg', `rgba(12,19,33,${r3(side)})`);
+    set('--g-edge', w(.04 + k * .125));
+    set('--g-inner', `inset 0 1px 0 ${w(.04 + k * .1)}, inset 0 0 0 1px ${w(k * .05)}, inset 0 0 28px ${w(k * .04)}`);
+    set('--g-sheen', `linear-gradient(135deg, ${w(k * .11)} 0%, ${w(0)} 45%, ${w(k * .05)} 100%)`);
+    ['--paper', '--paper-2', '--input-bg', '--hover'].forEach(v=> st.removeProperty(v));
+  }else{
+    set('--g-card', w(card)); set('--g-strong', w(strong)); set('--g-bar', w(bar)); set('--sidebar-bg', w(side));
+    set('--g-edge', w(.62 + k * .4));
+    set('--g-inner', `inset 0 1px 0 ${w(.55 + k * .4)}, inset 0 0 0 1px ${w(k * .3)}, inset 0 -1px 0 ${w(k * .22)}, inset 0 0 28px ${w(k * .16)}`);
+    set('--g-sheen', `linear-gradient(135deg, ${w(k * .5)} 0%, ${w(k * .08)} 36%, ${w(0)} 55%, ${w(k * .22)} 100%)`);
+    set('--paper', w(.55 - k * .37)); set('--paper-2', w(.9 - k * .5)); set('--input-bg', w(.9 - k * .32)); set('--hover', w(.75 - k * .25));
+  }
+}
+applyUiPrefs = (function(orig){ return function(){ const r = orig.apply(this, arguments); try{ v42ApplyGlass(); }catch(e){ console.warn(e); } return r; }; })(applyUiPrefs);
+appearanceCardMarkup = (function(orig){ return function(){
+  const html = orig.apply(this, arguments), {b, c} = v42GlassVals(), p = v42GlassPreset(b, c);
+  const block = `<div class="set-row v42-gl-row" style="align-items:flex-start;">
+      <div><div class="sl">Shisha effekti</div><div class="sd">Bloklarning xiraligi va shaffofligi. Oshirsangiz — bloklar haqiqiy shisha, kristall kabi bo‘ladi, orqa fon to‘liq ko‘rinib turadi.</div></div>
+      <div class="seg">${[['off', 'O‘chiq'], ['mat', 'Mat oyna'], ['glass', 'Shisha'], ['crystal', 'Kristall']].map(([v, l])=>`<button type="button" data-glp="${v}" class="${p === v ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>
+    </div>
+    <div class="v42-gl">
+      <div class="v42-gl-ctl">
+        <label class="v42-rng"><span>Xiralik (blur)</span><input type="range" id="v42GlB" min="0" max="40" step="1" value="${b}" style="--p:${b / 40 * 100}%"><b id="v42GlBv" data-noi18n>${b} px</b></label>
+        <label class="v42-rng"><span>Shaffoflik</span><input type="range" id="v42GlC" min="0" max="100" step="1" value="${c}" style="--p:${c}%"><b id="v42GlCv" data-noi18n>${c}%</b></label>
+      </div>
+      <div class="v42-gl-demo" aria-hidden="true"><i></i><i></i><i></i><div class="v42-gl-card"><b>Namuna blok</b><span>Matn har doim aniq o‘qiladi</span></div></div>
+    </div>`;
+  const anchor = '<div class="actions" style="margin-top:10px;">';
+  return html.indexOf(anchor) >= 0 ? html.replace(anchor, block + anchor) : html;
+}; })(appearanceCardMarkup);
+bindAppearanceEvents = (function(orig){ return function(){
+  const r = orig.apply(this, arguments);
+  const B = document.getElementById('v42GlB'), C = document.getElementById('v42GlC');
+  if(!B || !C) return r;
+  const sync = ()=>{ const {b, c} = v42GlassVals(), p = v42GlassPreset(b, c);
+    B.value = b; C.value = c; B.style.setProperty('--p', (b / 40 * 100) + '%'); C.style.setProperty('--p', c + '%');
+    document.getElementById('v42GlBv').textContent = b + ' px'; document.getElementById('v42GlCv').textContent = c + '%';
+    document.querySelectorAll('[data-glp]').forEach(x=> x.classList.toggle('on', x.dataset.glp === p)); };
+  const set = (b, c, save)=>{ UI.gBlur = b; UI.gClear = c; v42ApplyGlass(); sync(); if(save) saveUiPrefs(); };
+  B.oninput = ()=> set(+B.value, +C.value, false); B.onchange = ()=> set(+B.value, +C.value, true);
+  C.oninput = ()=> set(+B.value, +C.value, false); C.onchange = ()=> set(+B.value, +C.value, true);
+  document.querySelectorAll('[data-glp]').forEach(x=> x.onclick = ()=>{ const v = V42_GLASS[x.dataset.glp]; set(v[0], v[1], true); });
+  sync();
+  return r;
+}; })(bindAppearanceEvents);
+
+/* ---------- 12. Tarjimalar ---------- */
 (function(){
   const add = {
     'BirZum Nasiya admini':['Администратор BirZum Nasiya', 'BirZum Nasiya admin'],
@@ -16457,7 +16843,25 @@ function v42MonthInit(){
     'Shartnomalar monitoringi':['Мониторинг договоров', 'Contract monitoring'],
     'Portfel tahlili':['Анализ портфеля', 'Portfolio analysis'],
     'Mijozlar yoshi va jinsi bo‘yicha':['Клиенты по возрасту и полу', 'Clients by age and gender'],
-    'Oyni tanlang':['Выберите месяц', 'Choose a month']
+    'Oyni tanlang':['Выберите месяц', 'Choose a month'],
+    'Shisha effekti':['Эффект стекла', 'Glass effect'],
+    'Bloklarning xiraligi va shaffofligi. Oshirsangiz — bloklar haqiqiy shisha, kristall kabi bo‘ladi, orqa fon to‘liq ko‘rinib turadi.':['Размытие и прозрачность блоков. Чем выше — тем больше блоки похожи на настоящее стекло или кристалл, фон хорошо виден.', 'Blur and transparency of panels. Higher values make panels look like real glass or crystal, with the background showing through.'],
+    'O‘chiq':['Выкл.', 'Off'], 'Mat oyna':['Матовое', 'Frosted'], 'Shisha':['Стекло', 'Glass'], 'Kristall':['Кристалл', 'Crystal'],
+    'Xiralik (blur)':['Размытие (blur)', 'Blur'], 'Shaffoflik':['Прозрачность', 'Transparency'],
+    'Namuna blok':['Пример блока', 'Sample panel'], 'Matn har doim aniq o‘qiladi':['Текст всегда читается чётко', 'Text always stays readable'],
+    'Excel bilan solishtirish':['Сравнить с Excel', 'Compare with Excel'],
+    'Saytdagi hamkorlar ↔ Excel fayl':['Партнёры на сайте ↔ файл Excel', 'Partners on the site ↔ Excel file'],
+    'Farq qilayotgan filiallar':['Филиалы с расхождениями', 'Branches with differences'],
+    'Saytda (filiali bor hamkorlar)':['На сайте (партнёры с филиалом)', 'On the site (partners with a branch)'],
+    'Excelda (filiali bor qatorlar)':['В Excel (строки с филиалом)', 'In Excel (rows with a branch)'],
+    'Farq (sayt − Excel)':['Разница (сайт − Excel)', 'Difference (site − Excel)'],
+    'Excelda filiali bo‘sh qatorlar':['Строки Excel без филиала', 'Excel rows without a branch'],
+    'Yangilangan shartnoma':['Обновлённый договор', 'Renewed contract'], 'Nusxa':['Дубликат', 'Duplicate'], 'Excelda yo‘q':['Нет в Excel', 'Not in Excel'],
+    'Saytdagi yozuvlar':['Записи на сайте', 'Site records'], 'Exceldagi qatorlar':['Строки в Excel', 'Excel rows'], 'Sababi':['Причина', 'Reason'],
+    'Farqlarni Excelga yuklab olish':['Скачать расхождения в Excel', 'Download differences to Excel'],
+    'fayl yo‘q':['нет файлов', 'no files'], 'qo‘shilgan':['добавлен', 'added'], 'arizadan':['из заявки', 'from application'],
+    'Saytdagi Bosh shartnomalar:':['Генеральные договоры на сайте:', 'Master contracts on the site:'],
+    'Yopish':['Закрыть', 'Close']
   };
   Object.keys(add).forEach(k=>{ if(!I18N[k]) I18N[k] = add[k]; });
   // monitoringdan olib tashlangan emojilar: lug'atda emoji'siz kalitlar ham bo'lsin

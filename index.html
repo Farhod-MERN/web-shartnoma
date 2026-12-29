@@ -2101,8 +2101,6 @@ input[id^="histSearch_"]{padding-left:34px !important;background-repeat:no-repea
 .v43-local .mi{width:16px;height:16px;flex:none;color:var(--accent);margin:0 !important;}
 .ua-profile .v43-look .v42-gl,.bux-app .v43-look .v42-gl{border-bottom:0;}
 /* Bosh ofis (faqat ko'rish): yozishma o'rnidagi eslatma va yashiriladigan boshqaruvlar */
-.v43-ro-note{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:var(--paper-2);border:1px dashed var(--line);color:var(--muted);font-size:13px;}
-.v43-ro-note .mi{width:18px;height:18px;flex:none;margin:0 !important;color:var(--muted);}
 body.ro-mode .hk-toggle:has(#uActiveSw),body.ro-mode [data-uflt="unread"]{display:none !important;}
 body.ro-mode .card:has(#form_qoshimcha){display:none !important;}
 body.ro-mode .grid:has(> .card #form_qoshimcha){grid-template-columns:1fr !important;}
@@ -2132,6 +2130,60 @@ body.ro-mode .grid:has(> .card #form_qoshimcha) .right-col{max-width:none;width:
   .log-flt .ua-dates .dt-wrap,.log-flt .ua-dates > input{flex:1 1 0;width:auto;min-width:0;}
   .log-flt > button{flex:1 1 100%;}
 }
+
+/* ---------- 10e. v43.1 · Sozlamalar — ixcham bloklar (masonry) ---------- */
+.set-grid.v43-mhost{display:block !important;max-width:none !important;}
+.ua-profile.v43-mhost > .v43-mwrap{grid-column:1 / -1;}
+.v43-mwrap{display:flex;align-items:flex-start;gap:var(--gap,16px);width:100%;min-width:0;}
+.v43-mcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:var(--gap,16px);}
+.v43-mcol > .card{margin:0 !important;width:auto !important;max-width:none !important;grid-column:auto !important;}
+/* bloklarning ichi ham ixchamroq */
+.v43-mcol > .card{padding:18px 18px 16px;}
+.v43-mcol > .card > h2{font-size:15.5px;margin:0 0 4px;line-height:1.3;}
+.v43-mcol > .card > p.sub{font-size:12.5px;margin:0 0 10px;line-height:1.45;}
+.v43-mcol .set-row{padding:10px 0;}
+.v43-mcol .actions{margin-top:12px;}
+.v43-mcol .hk-actions{margin-top:10px;}
+.v43-mcol form label{margin-top:10px;}
+.v43-mcol form label:first-child{margin-top:0;}
+/* tor ustunda (≈ 340–520 px) */
+.v43-narrow .tf-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;gap:10px;}
+.v43-narrow .tf-box h3{font-size:12.5px;min-height:34px;display:flex;align-items:flex-end;margin:0 0 4px;line-height:1.3;}
+.v43-narrow .tf-table th{padding:5px 4px;}
+.v43-narrow .tf-table th[data-short]{font-size:0 !important;}
+.v43-narrow .tf-table th[data-short]::after{content:attr(data-short);font-size:10px;letter-spacing:.02em;}
+.v43-narrow .tf-table td{padding:3px 4px;}
+.v43-narrow .tf-table input{height:32px;padding:0 8px;min-width:0;width:100%;}
+.v43-narrow .imp-row{flex-direction:column;align-items:stretch;gap:8px;padding:10px 0;}
+.v43-narrow .imp-text{flex:none;}
+.v43-narrow .imp-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.v43-narrow .imp-btns button{padding:0 10px;height:36px;justify-content:center;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;}
+.v43-narrow .imp-btns button[data-short]{font-size:0 !important;}
+.v43-narrow .imp-btns button[data-short] svg,.v43-narrow .imp-btns button[data-short] .mi{width:16px;height:16px;margin:0 !important;flex:none;}
+.v43-narrow .imp-btns button[data-short]::after{content:attr(data-short);font-size:13px;font-weight:600;}
+.v43-narrow .set-row > div:first-child{flex:1 1 100%;}
+.v43-narrow .swatches{gap:5px;justify-content:flex-start;flex-wrap:nowrap;}
+.v43-narrow .swatches .sw{width:24px;height:24px;flex:none;}
+.v43-narrow .swatches input[type=color]{flex:none;}
+.v43-narrow .v42-gl-demo{height:92px;}
+.v43-narrow .v42-gl-card{inset:16px 10%;padding:8px 12px;}
+.v43-narrow .srv-table{font-size:12.5px;}
+.v43-narrow .srv-table td:not(:first-child),.v43-narrow .srv-table th:not(:first-child){white-space:nowrap;}
+.v43-narrow .sla-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 10px;}
+.v43-narrow .sla-in input{width:58px !important;}
+.v43-narrow .sla-row.sla-time{grid-template-columns:minmax(0,1fr);}
+.v43-narrow .sla-row.sla-time .sla-in{justify-content:flex-start;}
+.v43-narrow .hk-form{grid-template-columns:minmax(0,1fr) !important;}
+/* «Import va eksport qanday ishlaydi?» — yig'iladigan izoh */
+.v43-more{margin:0 0 10px;border:1px solid var(--line-2);border-radius:12px;background:var(--paper-2);}
+.v43-more > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:9px 12px;font-size:12.5px;font-weight:600;color:var(--ink-2);}
+.v43-more > summary::-webkit-details-marker{display:none;}
+.v43-more > summary .mi{width:16px;height:16px;flex:none;margin:0 !important;color:var(--accent);}
+.v43-more > summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translateY(-2px);transition:transform .2s var(--ease);}
+.v43-more[open] > summary::after{transform:rotate(-135deg) translateY(-1px);}
+.v43-more-b{padding:0 12px 10px;}
+.v43-more-b p.sub{font-size:12.5px;margin:6px 0;}
+@media (max-width:760px){ .v43-mwrap{gap:12px;} .v43-mcol{gap:12px;} .v43-mcol > .card{padding:16px 14px 14px;} }
 
 /* ---------- 11. HARAKAT: scroll-animatsiya ---------- */
 @media (prefers-reduced-motion:no-preference){
@@ -11819,7 +11871,7 @@ async function renderUserHamkor(host){
   const rec = mine.find(r=>r.id===uHkSel);
   const mobile = window.innerWidth <= 760;
   const bosh = r=> uHkBosh[String((r.data||{}).stir||'').trim()] || {};
-  const head = `<div class="hk-card-head"><h2>Hamkorlar</h2><span class="nav-cnt" data-noi18n>${mine.length}</span><span class="st-badge st-new">Faqat ko‘rish</span>
+  const head = `<div class="hk-card-head"><h2>Hamkorlar</h2><span class="nav-cnt" data-noi18n>${mine.length}</span>
       <div class="hk-tools"><div class="hk-search">${ICONS.search}<input type="search" id="uHkSearch" placeholder="Nomi, STIR, brend, rahbar…" value="${esc(uHkQuery)}"></div>${u.role === 'rahbar' ? '<button type="button" class="hk-tool" id="uHkXlsx">⬇ Excel</button>' : ''}<button type="button" class="hk-tool" id="uHkReload">↻ Yangilash</button></div></div>
     <div class="hint" style="margin:0 16px 8px;">🏢 <b data-noi18n>${esc(u.filial)}</b> — <span>faqat shu filialga tegishli hamkorlar</span></div>`;
   const list = uHkErr ? '<div class="hk-empty">Hamkorlarni yuklab bo‘lmadi.</div>' : (rows.length ? (mobile
@@ -11834,12 +11886,12 @@ async function renderUserHamkor(host){
           <td data-noi18n>${esc(d.telefon_raqami||'—')}</td></tr>`; }).join('')}</tbody></table></div>`)
     : `<div class="hk-empty">${mine.length ? 'Hamkor topilmadi.' : 'Bu filialda hozircha hamkor yo‘q.'}</div>`);
   const pager = all.length ? bPagerMarkup(uHkPage, pages, all.length, uHkPer, 'u') : '';
-  let detail = `<div class="hk-card"><div class="hk-empty">${ICONS.store}<b>Hamkorni tanlang</b><span>Ro‘yxatdan hamkorni bosing — shartnoma va rekvizit ma’lumotlari shu yerda ochiladi. Ma’lumotlar faqat ko‘rish uchun.</span></div></div>`;
+  let detail = `<div class="hk-card"><div class="hk-empty">${ICONS.store}<b>Hamkorni tanlang</b><span>Ro‘yxatdan hamkorni bosing — shartnoma va rekvizit ma’lumotlari shu yerda ochiladi.</span></div></div>`;
   if(rec){
     const d = rec.data||{}, b = bosh(rec);
     const ro = (label, v, full, link)=> `<div class="${full?'full':''}"><label>${esc(label)}</label>${link && /^https?:\/\//i.test(String(v||'')) ? `<a class="hk-ro-link" href="${esc(v)}" target="_blank" rel="noopener" data-noi18n>📍 ${esc(v)}</a>` : `<input type="text" readonly tabindex="-1" value="${esc(v||'')}" placeholder="—">`}</div>`;
     detail = `<div class="hk-card"><div style="padding:16px;">
-      <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;"><h2 style="margin:0;" data-noi18n>${esc(d.tashkilot_nomi||'')}</h2><span class="st-badge st-new">Faqat ko‘rish</span></div>
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;"><h2 style="margin:0;" data-noi18n>${esc(d.tashkilot_nomi||'')}</h2></div>
       <div class="hk-form hk-ro" style="margin-top:10px;">
         ${ro('Bosh shartnoma raqami', b.shartnoma_raqami)}${ro('Bosh shartnoma sanasi', b.shartnoma_sanasi ? boshPlainDate(b.shartnoma_sanasi) : '')}
         ${UHK_FIELDS.map(k=>{ const f = FIELDS.hamkor.find(x=>x[0]===k); if(!f) return ''; return ro(f[1], d[k], ['tashkilot_nomi','rahbar_fish','manzil','lokatsiya','bank_nomi'].includes(k), k==='lokatsiya'); }).join('')}
@@ -16944,13 +16996,129 @@ renderUserDetail = (function(orig){ return async function(){
   if(v28RO() && isAuthed()){
     const host = document.getElementById('userDetail');
     const sw = host && host.querySelector('#uActiveSw'); if(sw && sw.closest('label')) sw.closest('label').remove();   // eski brauzerlar uchun ham
-    if(host) host.querySelectorAll('.hk-section').forEach(sec=>{ const h = sec.querySelector('h3'); if(h && /Yozishma|Переписка|Messages|Conversation/.test(h.textContent))
-      sec.innerHTML = `<h3>${esc(t('Yozishma'))}</h3><div class="v43-ro-note">${v42Ic('lock')}<span>${esc(t('Yozishmalar maxfiy — ularni faqat admin ko‘radi.'))}</span></div>`; });
+    // yozishma bloki Bosh ofisda umuman chiqmaydi
+    if(host) host.querySelectorAll('.hk-section').forEach(sec=>{ const h = sec.querySelector('h3'); if(h && /Yozishma|Переписка|Messages|Conversation/.test(h.textContent)) sec.remove(); });
   }
   return r;
 }; })(renderUserDetail);
 
-/* ---------- 15. Tarjimalar ---------- */
+/* ---------- 15. v43.1 · Sozlamalar — ixcham bloklar (masonry) ----------
+   Bloklar ekran kengligiga qarab 1–4 ustunga taqsimlanadi: har bir blok eng qisqa ustunga qo'yiladi,
+   shuning uchun keng bo'sh joylar qolmaydi. Ustunlar faqat sahifa ochilganda va oyna o'lchami o'zgarganda
+   qayta taqsimlanadi (to'ldirish paytida bloklar «sakramaydi»). */
+const V43_SET_ORDER = [
+  c=> c.querySelector('#form_profil'),                 // Profil sozlamalari
+  c=> c.querySelector('[data-theme-val]'),             // Ko'rinish
+  c=> c.id === 'tgCard',                               // Telegram bildirishnomalari
+  c=> c.id === 'secCard',                              // Kirishni Telegram orqali tasdiqlash
+  c=> c.querySelector('#import_hamkor'),               // Import va eksport
+  c=> c.id === 'slaCard',                              // Muddatlar va eslatmalar
+  c=> c.id === 'tarifCard',                            // Tariflar
+  c=> c.id === 'filialCard',                           // Filiallar ro'yxati
+  c=> c.id === 'tabelCard',                            // Hodimlar tabeli
+  c=> /Server/.test((c.querySelector('h2') || {}).textContent || ''),   // Server
+  c=> c.querySelector('#logOpen')                      // Harakatlar jurnali
+];
+function v43SetRank(c){ const i = V43_SET_ORDER.findIndex(f=>{ try{ return !!f(c); }catch(e){ return false; } }); return i < 0 ? 50 : i; }
+function v43Masonry(host, o){
+  if(!host || !host.isConnected) return;
+  o = Object.assign({min:340, max:3, gap:16, keepFirst:false, rank:null}, o || {});
+  let wrap = host.querySelector(':scope > .v43-mwrap');
+  let cards;
+  if(wrap) cards = [...wrap.querySelectorAll(':scope > .v43-mcol > .card')];
+  else{
+    cards = [...host.querySelectorAll(':scope > .card, :scope > .ro-col > .card')];
+    if(o.keepFirst && cards.length) cards = cards.slice(1);
+    cards.forEach((c, i)=>{ c.dataset.v43o = o.rank ? o.rank(c) * 100 + i : i; });
+    wrap = document.createElement('div'); wrap.className = 'v43-mwrap';
+    host.appendChild(wrap);
+    host.querySelectorAll(':scope > .ro-col').forEach(x=> x.remove());
+    host.classList.remove('ro-set'); host.classList.add('v43-mhost');
+    wrap._o = o;
+  }
+  if(!cards.length) return;
+  cards.sort((a, b)=> Number(a.dataset.v43o) - Number(b.dataset.v43o));
+  const W = wrap.clientWidth || host.clientWidth;
+  const n = Math.max(1, Math.min(o.max, Math.floor((W + o.gap) / (o.min + o.gap)), cards.length));
+  const colW = (W - (n - 1) * o.gap) / n;
+  wrap.classList.toggle('v43-narrow', colW < 520);
+  wrap.style.setProperty('--gap', o.gap + 'px');
+  let cols = [...wrap.children];
+  if(cols.length !== n){ wrap.textContent = ''; cols = Array.from({length:n}, ()=>{ const d = document.createElement('div'); d.className = 'v43-mcol'; wrap.appendChild(d); return d; }); }
+  // o'lchash: hamma blok bitta ustunda (ustun kengligida), keyin eng qisqa ustunga navbat bilan
+  cards.forEach(c=> cols[0].appendChild(c));
+  const hs = cards.map(c=> c.offsetHeight);
+  const acc = new Array(n).fill(0), at = [];
+  cards.forEach((c, i)=>{ let k = 0; for(let j = 1; j < n; j++) if(acc[j] < acc[k] - 2) k = j; at[i] = k; acc[k] += hs[i] + o.gap; });
+  // muvozanatlash: eng baland ustundagi blokni eng past ustunga o'tkazish eng baland ustunni pasaytirsa — o'tkazamiz
+  for(let it = 0; it < 12 && n > 1; it++){
+    let T = 0, S = 0; for(let j = 1; j < n; j++){ if(acc[j] > acc[T]) T = j; if(acc[j] < acc[S]) S = j; }
+    let best = -1, bestMax = acc[T];
+    cards.forEach((c, i)=>{ if(at[i] !== T) return; const h = hs[i] + o.gap, nm = Math.max(acc[T] - h, acc[S] + h);
+      const others = Math.max(...acc.filter((_, j)=> j !== T && j !== S), 0);
+      if(Math.max(nm, others) < bestMax - 8){ bestMax = Math.max(nm, others); best = i; } });
+    if(best < 0) break;
+    acc[T] -= hs[best] + o.gap; acc[S] += hs[best] + o.gap; at[best] = S;
+  }
+  cards.forEach((c, i)=> cols[at[i]].appendChild(c));
+  wrap.dataset.n = n;
+  // birinchi 4 soniyada (ma'lumotlar yuklanib, blok balandligi o'zgarsa) bir marta qayta taqsimlash
+  if(!wrap._ro && 'ResizeObserver' in window){
+    wrap._until = Date.now() + 4000;
+    let tm = null, first = true;
+    wrap._ro = new ResizeObserver(()=>{ if(first){ first = false; return; } if(Date.now() > wrap._until || !wrap.isConnected) return; clearTimeout(tm); tm = setTimeout(()=> v43Masonry(host, o), 180); });
+    cards.forEach(c=> wrap._ro.observe(c));
+  }
+}
+let v43MT = null;
+window.addEventListener('resize', ()=>{ clearTimeout(v43MT); v43MT = setTimeout(()=>{
+  document.querySelectorAll('.v43-mwrap').forEach(w=>{ const host = w.parentElement, o = w._o || {}; if(!host) return;
+    const W = w.clientWidth, n = Math.max(1, Math.min(o.max || 3, Math.floor((W + (o.gap || 16)) / ((o.min || 340) + (o.gap || 16)))));
+    if(String(n) !== w.dataset.n || w.classList.contains('v43-narrow') !== ((W - (n - 1) * (o.gap || 16)) / n < 520)) v43Masonry(host, o); });
+}, 160); });
+// Import blokidagi uzun tushuntirish — yig'iladigan «Import qanday ishlaydi?» ichiga
+function v43CompactImport(root){
+  const btn = root && root.querySelector('#import_hamkor'), imp = btn ? btn.closest('.card') : null;
+  if(!imp || imp.querySelector('.v43-more')) return;
+  const subs = [...imp.querySelectorAll(':scope > p.sub')], how = imp.querySelector(':scope > ol.imp-how');
+  if(!subs.length) return;
+  const det = document.createElement('details'); det.className = 'v43-more';
+  det.innerHTML = `<summary>${v42Ic('info')}<span>${esc(t('Import va eksport qanday ishlaydi?'))}</span></summary>`;
+  const body = document.createElement('div'); body.className = 'v43-more-b'; det.appendChild(body);
+  subs.forEach(p=> body.appendChild(p)); if(how) body.insertBefore(how, body.children[2] || null);
+  const intro = document.createElement('p'); intro.className = 'sub'; intro.textContent = t('Excel/CSV fayldan yuklash yoki bo‘lim ma’lumotlarini Excelga yuklab olish.');
+  const h2 = imp.querySelector(':scope > h2');
+  if(h2){ h2.after(intro); intro.after(det); } else imp.prepend(det);
+  // tor ustunda tugmalarda qisqa yozuv: «Import» / «Excel» (to'liq matn — sichqoncha ustida)
+  imp.querySelectorAll('.imp-btns button').forEach(b=>{ const full = (b.textContent || '').trim(); b.dataset.short = /^import_/.test(b.id) ? t('Import') : t('Excel'); if(!b.title) b.title = full; });
+}
+function v43CompactTarif(root){
+  const ths = root ? root.querySelectorAll('#tarifCard .tf-table thead th') : [];
+  ths.forEach((th, i)=>{ th.dataset.short = i % 2 === 0 ? t('Muddat (oy)') : t('Foiz (%)'); });
+}
+bindProfilEvents = (function(orig){ return function(){
+  const r = orig.apply(this, arguments);
+  try{ const g = document.querySelector('.set-grid'); if(g){ v43CompactImport(g); v43CompactTarif(g); v43Masonry(g, {min:330, max:4, rank:v43SetRank}); } }catch(e){ console.warn('Sozlamalar joylashuvi', e); }
+  return r;
+}; })(bindProfilEvents);
+// hodim / rahbar «Profil» va buxgalter «Sozlamalar» — ham ixcham 2 ustun
+function v43UaMasonry(host){
+  const g = host && host.querySelector('.ua-profile'); if(!g) return;
+  const first = g.querySelector(':scope > .card');
+  v43Masonry(g, {min:340, max:2, keepFirst: !!(first && first.querySelector('.u-stats'))});
+}
+renderUserProfile = (function(orig){ return async function(host){
+  const r = await orig.apply(this, arguments);
+  try{ v43UaMasonry(host); }catch(e){ console.warn(e); }
+  return r;
+}; })(renderUserProfile);
+renderBuxSettings = (function(orig){ return function(host){
+  const r = orig.apply(this, arguments);
+  try{ v43UaMasonry(host); }catch(e){ console.warn(e); }
+  return r;
+}; })(renderBuxSettings);
+
+/* ---------- 16. Tarjimalar ---------- */
 (function(){
   const add = {
     'BirZum Nasiya admini':['Администратор BirZum Nasiya', 'BirZum Nasiya admin'],
@@ -16995,7 +17163,9 @@ renderUserDetail = (function(orig){ return async function(){
     'Saytdagi Bosh shartnomalar:':['Генеральные договоры на сайте:', 'Master contracts on the site:'],
     'Faqat shu brauzerda saqlanadi — boshqa kompyuter yoki telefonda o‘zgarmaydi.':['Сохраняется только в этом браузере — на других компьютерах и телефонах не меняется.', 'Saved only in this browser — other computers and phones are not affected.'],
     'Sizda faqat ko‘rish huquqi bor':['У вас только право просмотра', 'You have view-only access'],
-    'Yozishmalar maxfiy — ularni faqat admin ko‘radi.':['Переписка конфиденциальна — её видит только администратор.', 'Conversations are private — only the admin can see them.'],
+    'Muddat (oy)':['Срок (мес.)', 'Term (mo.)'], 'Foiz (%)':['Процент (%)', 'Rate (%)'],
+    'Import va eksport qanday ishlaydi?':['Как работают импорт и экспорт?', 'How do import and export work?'],
+    'Excel/CSV fayldan yuklash yoki bo‘lim ma’lumotlarini Excelga yuklab olish.':['Загрузка из файла Excel/CSV или выгрузка данных раздела в Excel.', 'Load from an Excel/CSV file or download section data to Excel.'],
     'Yopish':['Закрыть', 'Close']
   };
   Object.keys(add).forEach(k=>{ if(!I18N[k]) I18N[k] = add[k]; });

@@ -21,7 +21,7 @@ html.booting body::after{content:'Yuklanmoqda…';position:fixed;left:0;right:0;
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="/xlsx.full.min.js"></script>
 <!-- Bulutda saqlash (barcha qurilmalarda ko'rish) uchun — ixtiyoriy. Profil
      bo'limida Firebase loyihasi ulanmaguncha bu skriptlar shunchaki ishlatilmay
      turadi va ilovaning boshqa hech qanday joyiga ta'sir qilmaydi. -->
@@ -90,7 +90,8 @@ window.BIRZUM_SERVER = {
     var j = null; try{ j = await r.json(); }catch(e){}
     if(!r.ok){
       var er2 = new Error((j && j.error) || ('Server xatosi: ' + r.status));
-      er2.code = r.status === 401 ? 'permission-denied' : 'server';
+      er2.code = r.status === 401 ? 'permission-denied' : (r.status === 409 ? 'conflict' : 'server');
+      er2.status = r.status; if(j && j.v !== undefined) er2.v = j.v;
       if(r.status === 401 && j && j.auth && window.__authLost) window.__authLost();
       throw er2;
     }
@@ -98,8 +99,8 @@ window.BIRZUM_SERVER = {
   }
   window.__serverCall = call;
 
-  function snap(id, exists, data){
-    return {id: id, exists: !!exists, data: function(){ return exists ? data : undefined; },
+  function snap(id, exists, data, v){
+    return {id: id, exists: !!exists, data: function(){ return exists ? data : undefined; }, v: v,
             metadata: {hasPendingWrites: false, fromCache: false}};
   }
   function qsnap(list){
@@ -118,19 +119,22 @@ window.BIRZUM_SERVER = {
   function DocRef(col, id){ this.col = col; this.id = String(id); }
   DocRef.prototype.get = async function(){
     var j = await call('get', {col: this.col, id: this.id});
-    return snap(this.id, j.exists, j.data);
+    return snap(this.id, j.exists, j.data, j.v);
   };
-  DocRef.prototype.set = async function(data){
+  // v44: opts.ifv — brauzer oxirgi ko'rgan versiya; oraliqda boshqa oyna yozgan bo'lsa server 409 qaytaradi
+  DocRef.prototype.set = async function(data, opts){
     var k = this.col + '/' + this.id;
     pend[k] = (pend[k] || 0) + 1; wseq[k] = (wseq[k] || 0) + 1;
-    try{ await call('set', {col: this.col, id: this.id, data: data}); }
+    var body = {col: this.col, id: this.id, data: data};
+    if(opts && opts.ifv !== undefined && opts.ifv !== null) body.ifv = opts.ifv;
+    try{ return await call('set', body); }
     finally{ pend[k]--; }
   };
   DocRef.prototype.delete = async function(){
     await call('del', {col: this.col, id: this.id});
   };
-  DocRef.prototype.onSnapshot = function(cb, errCb){
-    var self = this, k = this.col + '/' + this.id, lastV = null, stop = false, timer = null;
+  DocRef.prototype.onSnapshot = function(cb, errCb, opts){
+    var self = this, k = this.col + '/' + this.id, lastV = (opts && opts.ifv) || null, stop = false, timer = null;
     async function tick(){
       if(stop) return;
       var startSeq = wseq[k] || 0;
@@ -138,7 +142,7 @@ window.BIRZUM_SERVER = {
         var j = await call('get', {col: self.col, id: self.id, ifv: lastV});
         if(!stop && !(pend[k] > 0) && (wseq[k] || 0) === startSeq && !j.same){
           lastV = j.v || null;
-          cb(snap(self.id, j.exists, j.data));
+          cb(snap(self.id, j.exists, j.data, j.v));
         }
       }catch(e){ if(errCb) try{ errCb(e); }catch(_){} }
       if(!stop) timer = setTimeout(tick, document.hidden ? 30000 : 5000);
@@ -3499,32 +3503,31 @@ const DB = {bosh:[], qoshimcha:[], bonus:[], hamkor:[]};
 const STORAGE_PREFIX = 'birzum_nasiya_';
 let storageWarned = false;
 
+// v44: hamkorlar va shartnomalar ro'yxati brauzer xotirasiga (localStorage) YOZILMAYDI — faqat sahifa
+// ochiq turgan paytda xotirada turadi. Eski versiyalardan qolgan nusxalar (login/parol, JShShIR bilan)
+// sahifa ochilganda va chiqishda o'chiriladi.
+function v44PurgeCache(){
+  try{
+    const del = [];
+    for(let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      if(k && /^birzum_nasiya_(records-|creds$|cloud_config$)/.test(k)) del.push(k);
+    }
+    del.forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} });
+  }catch(e){}
+}
+v44PurgeCache();
 function loadAll(){
   SECTIONS.forEach(s=>{
     if(!s.storageKey) return; // Profil kabi hujjat tarixi bo'lmagan bo'limlar
-    try{
-      const raw = localStorage.getItem(STORAGE_PREFIX + s.storageKey);
-      DB[s.key] = raw ? JSON.parse(raw) : [];
-    }catch(e){
-      DB[s.key] = [];
-    }
+    if(!Array.isArray(DB[s.key])) DB[s.key] = [];
     initCounterFromExisting(s.key);
   });
 }
 function persist(key){
-  const s = SECTIONS.find(x=>x.key===key);
-  try{
-    localStorage.setItem(STORAGE_PREFIX + s.storageKey, JSON.stringify(DB[key]));
-    scheduleAutoBackup(key);
-    cloudPushSection(key);
-    return true;
-  }catch(e){
-    if(!storageWarned){
-      storageWarned = true;
-      alert('Diqqat: hujjatlarni saqlash imkoni bo‘lmadi (brauzer xotirasi bloklangan). PDF baribir yuklanadi, lekin tarixga yozilmaydi.');
-    }
-    return false;
-  }
+  try{ scheduleAutoBackup(key); }catch(e){}
+  cloudPushSection(key);
+  return true;
 }
 
 /* ============================= BULUTDA SAQLASH (BARCHA QURILMALARDA) =============================
@@ -3627,11 +3630,14 @@ async function cloudPullAll(){
   for(const key of keys){
     try{
       const snap = await cloudDb.collection(CLOUD_COLLECTION).doc(key).get();
-      if(snap.exists){
-        const data = snap.data();
-        DB[key] = Array.isArray(data.records) ? data.records : [];
-        try{ localStorage.setItem(STORAGE_PREFIX + (SECTIONS.find(s=>s.key===key).storageKey), JSON.stringify(DB[key])); }catch(e){}
-      }
+      const remote = snap.exists && Array.isArray((snap.data() || {}).records) ? snap.data().records : [];
+      if(V44.dirty[key]){
+        // saqlanmagan o'zgarish bor (masalan, aloqa uzilgan paytda) — yo'qotmasdan birlashtiramiz
+        const m = v44Merge(V44.base[key], DB[key] || [], remote);
+        DB[key] = m.records;
+        if(m.conflicts) v44ConflictNote(key, m.conflicts);
+      }else if(snap.exists) DB[key] = remote;
+      v44SetBase(key, remote, snap.exists ? snap.v : 0);
       initCounterFromExisting(key);
     }catch(e){
       console.error('Bulutdan o‘qishda xatolik ('+key+'):', e);
@@ -3645,16 +3651,8 @@ async function cloudPullAll(){
 // butun ro'yxati bulutga yoziladi — bu localStorage'ga yozishning aynan o'zi
 // kabi, faqat manzil Firestore hujjati.
 function cloudPushSection(key){
-  if(!cloudReady || !cloudDb) return;
-  cloudDb.collection(CLOUD_COLLECTION).doc(key).set({
-    records: DB[key] || [],
-    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-  }).catch(e=>{
-    console.error('Bulutga yozishda xatolik ('+key+'):', e);
-    cloudStatus = 'error';
-    cloudStatusMsg = (e && e.message) ? e.message : String(e);
-    updateCloudStatusUI();
-  });
+  V44.dirty[key] = true;
+  v44Push(key);
 }
 
 // Boshqa qurilmada ma'lumot o'zgarsa, shu yerda sahifani qayta ochmasdan ham
@@ -3664,24 +3662,19 @@ function subscribeCloudRealtime(){
   if(!cloudDb) return;
   const keys = SECTIONS.filter(s=>s.storageKey).map(s=>s.key);
   keys.forEach(key=>{
+    // v44: birinchi so'rov ham versiya bilan ketadi — kirishda ro'yxat ikkinchi marta yuklanmaydi
     const unsub = cloudDb.collection(CLOUD_COLLECTION).doc(key).onSnapshot(snap=>{
-      // O'zimiz hozirgina yozgan (hali serverga tasdiqlanmagan) o'zgarishni
-      // qayta ishlamaymiz — aks holda cheksiz aylanishga olib kelishi mumkin.
       if(snap.metadata && snap.metadata.hasPendingWrites) return;
       if(!cloudPulledOnce) return;
       if(!snap.exists) return;
       const data = snap.data();
-      DB[key] = Array.isArray(data.records) ? data.records : [];
-      try{ localStorage.setItem(STORAGE_PREFIX + (SECTIONS.find(s=>s.key===key).storageKey), JSON.stringify(DB[key])); }catch(e){}
-      initCounterFromExisting(key);
-      renderTabs();
-      if(key==='hamkor' && activeTab==='hamkor') renderHamkorTable();
-      else if(activeTab===key) renderHistory(key);
-      if(activeTab==='hisobot') rpAutoRefresh();
+      const remote = Array.isArray(data.records) ? data.records : [];
+      if(v44OnRemote(key, remote, snap.v)) v44Rerender(key);
     }, err=>{
       console.error('Bulut tinglashda xatolik ('+key+'):', err);
-    });
+    }, {ifv: V44.ver[key] || null});
     cloudUnsubscribers.push(unsub);
+    if(V44.dirty[key]) v44Push(key);
   });
 }
 
@@ -3697,6 +3690,139 @@ function updateCloudStatusUI(){
   const s = cloudStatusLabel();
   el.className = 'status ' + s.cls;
   el.textContent = s.text;
+}
+
+/* ============================= v44: XAVFSIZ SAQLASH (versiya + birlashtirish) =============================
+   Har bo'lim (Hamkorlar, Bosh kelishuv, ...) serverga butun ro'yxat bo'lib yoziladi. Brauzer endi o'zi oxirgi
+   ko'rgan versiyani ham yuboradi: oraliqda boshqa oyna yoki qurilma yozgan bo'lsa, server 409 qaytaradi,
+   brauzer yozuvlarni id bo'yicha birlashtirib qayta yozadi. Saqlanmasa — ekranda aniq xabar va «Qayta urinish». */
+const V44 = {ver:{}, base:{}, dirty:{}, busy:{}, again:{}, err:{}, retryT:{}};
+const V44_LABEL = {hamkor:'Hamkorlar', bosh:'Bosh kelishuv', qoshimcha:'Qo‘shimcha kelishuv', bonus:'Bonus / bekor qilish'};
+function v44KeyOf(r){ return r && r.id != null ? 'i:' + r.id : 'j:' + JSON.stringify(r); }
+function v44BaseMap(list){ const m = new Map(); (list || []).forEach(r=> m.set(v44KeyOf(r), JSON.stringify(r))); return m; }
+function v44SetBase(key, list, v){ V44.base[key] = v44BaseMap(list); if(v !== undefined && v !== null) V44.ver[key] = v; }
+// Uch tomonlama birlashtirish: base — server bilan oxirgi kelishilgan holat, local — shu oynadagi, remote — serverdagi.
+// Qoida: faqat bir tomonda o'zgargan yozuv shu tomondan olinadi; ikkalasida o'zgargan bo'lsa server nusxasi qoladi;
+// bir tomonda o'chirilib, ikkinchisida o'zgartirilgan yozuv saqlab qolinadi (ma'lumot yo'qolmasin).
+function v44Merge(baseMap, local, remote){
+  const B = baseMap || new Map();
+  const R = new Map(); (remote || []).forEach(r=> R.set(v44KeyOf(r), r));
+  const out = [], seen = new Set(); let conflicts = 0;
+  (local || []).forEach(r=>{
+    const k = v44KeyOf(r); seen.add(k);
+    const b = B.get(k), l = JSON.stringify(r), rr = R.get(k), rs = rr === undefined ? undefined : JSON.stringify(rr);
+    if(l === b){ if(rr !== undefined) out.push(rr); }
+    else if(rs === b || rs === l){ out.push(r); }
+    else { conflicts++; out.push(rr !== undefined ? rr : r); }
+  });
+  (remote || []).forEach(rr=>{
+    const k = v44KeyOf(rr); if(seen.has(k)) return; seen.add(k);
+    const b = B.get(k);
+    if(b === undefined) out.push(rr);
+    else if(JSON.stringify(rr) !== b){ conflicts++; out.push(rr); }
+  });
+  return {records: out, conflicts};
+}
+// Serverdan yangi nusxa keldi (onSnapshot). true — ekranni qayta chizish kerak.
+function v44OnRemote(key, remote, v){
+  if(!V44.dirty[key]){
+    if(v !== undefined && v === V44.ver[key]) return false;   // o'zimiz yozgan versiya
+    DB[key] = remote; v44SetBase(key, remote, v); return true;
+  }
+  if(V44.busy[key]) return false;                              // yozish davom etyapti — keyin birlashtiriladi
+  const m = v44Merge(V44.base[key], DB[key] || [], remote);
+  DB[key] = m.records; v44SetBase(key, remote, v);
+  if(m.conflicts) v44ConflictNote(key, m.conflicts);
+  v44Push(key);
+  return true;
+}
+function v44Rerender(key){
+  try{
+    initCounterFromExisting(key);
+    renderTabs();
+    if(key==='hamkor' && activeTab==='hamkor') renderHamkorTable();
+    else if(activeTab===key) renderHistory(key);
+    if(activeTab==='hisobot') rpAutoRefresh();
+  }catch(e){ console.error(e); }
+}
+async function v44Push(key){
+  if(!cloudReady || !cloudDb){
+    if(V44.dirty[key]) v44SaveFail(key, {code:'unavailable', message: t('Server bilan aloqa yo‘q')});
+    return;
+  }
+  if(V44.busy[key]){ V44.again[key] = true; return; }
+  V44.busy[key] = true;
+  let conflicts = 0;
+  try{
+    while(V44.dirty[key]){
+      const list = DB[key] || [];
+      const sent = JSON.stringify(list), sentBase = v44BaseMap(list);
+      try{
+        const res = await cloudDb.collection(CLOUD_COLLECTION).doc(key).set(
+          {records: list, updatedAt: firebase.firestore.FieldValue.serverTimestamp()},
+          {ifv: V44.ver[key] === undefined ? null : V44.ver[key]});
+        V44.base[key] = sentBase;
+        if(res && res.v !== undefined) V44.ver[key] = res.v;
+        V44.dirty[key] = JSON.stringify(DB[key] || []) !== sent;   // yuborish paytida yana o'zgargan bo'lsa — qayta yozamiz
+        v44SaveOk(key);
+      }catch(e){
+        if(e && e.code === 'conflict' && conflicts < 3){
+          conflicts++;
+          try{
+            const snap = await cloudDb.collection(CLOUD_COLLECTION).doc(key).get();
+            const remote = snap.exists && Array.isArray((snap.data() || {}).records) ? snap.data().records : [];
+            const m = v44Merge(V44.base[key], DB[key] || [], remote);
+            DB[key] = m.records; v44SetBase(key, remote, snap.exists ? snap.v : 0);
+            v44Rerender(key);
+            if(m.conflicts) v44ConflictNote(key, m.conflicts);
+            continue;
+          }catch(e2){ v44SaveFail(key, e2); break; }
+        }
+        console.error('Serverga yozishda xatolik ('+key+'):', e);
+        v44SaveFail(key, e);
+        break;
+      }
+    }
+  }finally{
+    V44.busy[key] = false;
+    if(V44.again[key]){ V44.again[key] = false; if(V44.dirty[key] && !V44.err[key]) v44Push(key); }
+  }
+}
+function v44SaveFail(key, e){
+  V44.dirty[key] = true;
+  V44.err[key] = (e && e.message) || String(e || t('Noma’lum xato'));
+  v44Bar();
+  clearTimeout(V44.retryT[key]);
+  // aloqa uzilgan bo'lsa — 30 soniyada o'zi qayta urinadi
+  if(e && e.code === 'unavailable') V44.retryT[key] = setTimeout(()=>{ if(!V44.err[key]) return; V44.err[key] = ''; v44Bar(); v44Push(key); }, 30000);
+}
+function v44SaveOk(key){
+  if(!V44.err[key]) return;
+  V44.err[key] = ''; clearTimeout(V44.retryT[key]); v44Bar();
+}
+function v44Bar(){
+  const keys = Object.keys(V44.err).filter(k=> V44.err[k]);
+  let el = document.getElementById('v44SaveBar');
+  if(!keys.length){ if(el) el.remove(); return; }
+  if(!document.body) return;
+  if(!el){
+    el = document.createElement('div'); el.id = 'v44SaveBar';
+    el.setAttribute('role', 'alert'); el.setAttribute('data-noi18n', '');
+    el.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99998;max-width:min(680px,92vw);display:flex;gap:12px;align-items:center;background:#b45309;color:#fff;font:600 13px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;padding:10px 12px 10px 16px;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.28)';
+    document.body.appendChild(el);
+  }
+  const names = keys.map(k=> '«' + t(V44_LABEL[k] || k) + '»').join(', ');
+  el.innerHTML = '<span style="flex:1;min-width:0">⚠️ ' + esc(names) + ' — ' + esc(t('o‘zgarishlar serverga saqlanmadi')) + ': ' + esc(V44.err[keys[0]]) + '</span>' +
+    '<button type="button" style="flex:none;background:#fff;color:#7c2d12;border:0;border-radius:8px;padding:7px 12px;font:700 12.5px/1 system-ui,sans-serif;cursor:pointer">' + esc(t('Qayta urinish')) + '</button>';
+  el.querySelector('button').onclick = ()=>{
+    keys.forEach(k=>{ V44.err[k] = ''; clearTimeout(V44.retryT[k]); });
+    v44Bar(); keys.forEach(k=> v44Push(k));
+  };
+}
+function v44ConflictNote(key, n){
+  showToast({icon:'🔀', title: t('Ma’lumot boshqa oynada ham o‘zgargan edi'),
+    body: '«' + t(V44_LABEL[key] || key) + '»: ' + t('o‘zgarishlar birlashtirildi') + '. ' + t('Ikkala oynada ham o‘zgargan yozuvlar — tekshirib chiqing') + ': ' + n,
+    ttl: 15000});
 }
 
 /* ============================= HAR BIR BO'LIMNI ALOHIDA FAYLGA ZAXIRALASH / TIKLASH =============================
@@ -3828,8 +3954,6 @@ function restoreFromBackupFile(file){
 // ishga tushmasligi uchun — localStorage'ga yoziladi, keyin scheduleAutoBackup
 // chaqiruvchi tomonidan alohida ishga tushiriladi.
 function persistNoBackup(key){
-  const s = SECTIONS.find(x=>x.key===key);
-  try{ localStorage.setItem(STORAGE_PREFIX + s.storageKey, JSON.stringify(DB[key])); }catch(e){}
   cloudPushSection(key);
 }
 
@@ -13352,7 +13476,7 @@ window.__authLost = function(){
 // Chiqishda sahifa to'liq yangilanadi — oldingi foydalanuvchining ma'lumotlari xotirada qolmasin
 function v26LogoutServer(){
   const t = tokGet(); tokClear();
-  const done = ()=>{ try{ clearUserSession(); clearAuthed(); }catch(e){} location.reload(); };
+  const done = ()=>{ try{ clearUserSession(); clearAuthed(); v44PurgeCache(); }catch(e){} location.reload(); };
   if(t){ fetch((window.BIRZUM_SERVER.url || '').replace(/\/+$/, '') + '/api/auth/logout', {method:'POST', headers:{'Content-Type':'application/json', 'X-Token':t}, body:'{}'}).catch(()=>{}).finally(()=> setTimeout(done, 100)); }
   else setTimeout(done, 100);
 }
@@ -17181,6 +17305,17 @@ renderBuxSettings = (function(orig){ return function(host){
 v42RvInit();
 v42EmojiInit();
 v42MonthInit();
+
+/* ---------- v44: tarjimalar ---------- */
+[
+  ['o‘zgarishlar serverga saqlanmadi', ['изменения не сохранены на сервере', 'changes were not saved to the server']],
+  ['Qayta urinish', ['Повторить', 'Retry']],
+  ['Server bilan aloqa yo‘q', ['Нет связи с сервером', 'No connection to the server']],
+  ['Noma’lum xato', ['Неизвестная ошибка', 'Unknown error']],
+  ['Ma’lumot boshqa oynada ham o‘zgargan edi', ['Данные изменились и в другом окне', 'The data was also changed in another window']],
+  ['o‘zgarishlar birlashtirildi', ['изменения объединены', 'changes were merged']],
+  ['Ikkala oynada ham o‘zgargan yozuvlar — tekshirib chiqing', ['Записи, изменённые в обоих окнах, — проверьте', 'Records changed in both windows — please review']],
+].forEach(([k, v])=>{ if(!I18N[k]) I18N[k] = v; });
 
 /* ============================= INIT ============================= */
 // Ilova login tasdiqlangandan keyin (yoki oldin autentifikatsiya
